@@ -1,0 +1,3 @@
+- Fixed the Last Used category not re-sorting after you launch an app.
+- Fixed remaining slow calls freezing the remote on the home screen.
+- Changed app lookups to be faster when many apps update at once.
