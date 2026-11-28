@@ -665,6 +665,11 @@ class AppsService extends ChangeNotifier {
     app.lastLaunchedAt = DateTime.now();
     await _database.updateApp(app.packageName,
         AppsCompanion(lastLaunchedAt: Value(app.lastLaunchedAt)));
+    for (final category in _categoriesById.values) {
+      if (category.sort == CategorySort.lastUsed) {
+        sortCategory(category);
+      }
+    }
     notifyListeners();
 
     Future<void> future;

@@ -71,6 +71,17 @@ void main() {
     expect(app.read<bool>("hidden"), true);
   });
 
+  test("getApplications reads back lastLaunchedAt", () async {
+    final launched = DateTime(2026, 11, 26, 20, 15);
+    await database.customInsert("INSERT INTO apps(package_name, name, version, hidden)"
+        " VALUES('me.efesser.flauncher', 'FLauncher', '1.0.0', false);");
+    await database.updateApp(
+        "me.efesser.flauncher", AppsCompanion(lastLaunchedAt: Value(launched)));
+
+    final apps = await database.getApplications();
+    expect(apps.single.lastLaunchedAt, launched);
+  });
+
   test("deleteApps", () async {
     await database.customInsert("INSERT INTO apps(package_name, name, version)"
         " VALUES('me.efesser.flauncher', 'FLauncher', '1.0.0');");
