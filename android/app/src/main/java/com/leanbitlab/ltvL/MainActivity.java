@@ -88,6 +88,11 @@ public class MainActivity extends FlutterActivity {
     private MethodChannel.Result pendingPermissionResult;
     private static final ExecutorService sIoExecutor = Executors.newFixedThreadPool(4);
     private static final Handler sMainHandler = new Handler(Looper.getMainLooper());
+    // Single thread, so notification snapshots reach Dart in the order they were taken.
+    private static final ExecutorService sNotificationExecutor = Executors.newSingleThreadExecutor();
+    // Cancelled when the engine is cleaned up: Dart sends no cancel when the activity is destroyed,
+    // so static listeners, observers and callbacks would otherwise keep the activity alive.
+    private final List<EventChannel.StreamHandler> streamHandlers = new ArrayList<>();
 
     /**
      * Runs slow PackageManager / ContentResolver / binder work off the main thread.
@@ -104,6 +109,39 @@ public class MainActivity extends FlutterActivity {
                 sMainHandler.post(() -> result.error("BACKGROUND_ERROR", t.toString(), null));
             }
         });
+    }
+
+    /** Like replyAsync, for the data usage queries whose -1 result means the permission is missing. */
+    private static void replyUsageAsync(MethodChannel.Result result, Callable<Long> task) {
+        sIoExecutor.execute(() -> {
+            try {
+                long usage = task.call();
+                sMainHandler.post(() -> {
+                    if (usage == -1) {
+                        result.error("PERMISSION_DENIED", "Usage stats permission not granted", null);
+                    } else {
+                        result.success(usage);
+                    }
+                });
+            } catch (Throwable t) {
+                Log.e("MainActivity", "Background method call failed", t);
+                sMainHandler.post(() -> result.error("BACKGROUND_ERROR", t.toString(), null));
+            }
+        });
+    }
+
+    private void addStreamHandler(BinaryMessenger messenger, String channel, EventChannel.StreamHandler handler) {
+        streamHandlers.add(handler);
+        new EventChannel(messenger, channel).setStreamHandler(handler);
+    }
+
+    @Override
+    public void cleanUpFlutterEngine(@NonNull FlutterEngine flutterEngine) {
+        for (EventChannel.StreamHandler handler : streamHandlers) {
+            handler.onCancel(null);
+        }
+        streamHandlers.clear();
+        super.cleanUpFlutterEngine(flutterEngine);
     }
 
     @Override
@@ -134,35 +172,14 @@ public class MainActivity extends FlutterActivity {
                 case "openScreensaverSettings" -> result.success(openScreensaverSettings());
                 case "openAppInfo" -> result.success(openAppInfo(call.arguments()));
                 case "uninstallApp" -> result.success(uninstallApp(call.arguments()));
-                case "isDefaultLauncher" -> result.success(isDefaultLauncher());
-                case "checkForGetContentAvailability" -> result.success(checkForGetContentAvailability());
+                case "isDefaultLauncher" -> replyAsync(result, this::isDefaultLauncher);
+                case "checkForGetContentAvailability" -> replyAsync(result, this::checkForGetContentAvailability);
                 case "startAmbientMode" -> result.success(startAmbientMode());
-                case "getActiveNetworkInformation" -> result.success(getActiveNetworkInformation());
-                case "getDailyDataUsage" -> {
-                    long usage = getDailyDataUsage();
-                    if (usage == -1) {
-                        result.error("PERMISSION_DENIED", "Usage stats permission not granted", null);
-                    } else {
-                        result.success(usage);
-                    }
-                }
-                case "getWeeklyDataUsage" -> {
-                    long usage = getWeeklyDataUsage();
-                    if (usage == -1) {
-                        result.error("PERMISSION_DENIED", "Usage stats permission not granted", null);
-                    } else {
-                        result.success(usage);
-                    }
-                }
-                case "getMonthlyDataUsage" -> {
-                    long usage = getMonthlyDataUsage();
-                    if (usage == -1) {
-                        result.error("PERMISSION_DENIED", "Usage stats permission not granted", null);
-                    } else {
-                        result.success(usage);
-                    }
-                }
-                case "checkUsageStatsPermission" -> result.success(checkUsageStatsPermission());
+                case "getActiveNetworkInformation" -> replyAsync(result, this::getActiveNetworkInformation);
+                case "getDailyDataUsage" -> replyUsageAsync(result, this::getDailyDataUsage);
+                case "getWeeklyDataUsage" -> replyUsageAsync(result, this::getWeeklyDataUsage);
+                case "getMonthlyDataUsage" -> replyUsageAsync(result, this::getMonthlyDataUsage);
+                case "checkUsageStatsPermission" -> replyAsync(result, this::checkUsageStatsPermission);
                 case "requestUsageStatsPermission" -> {
                     requestUsageStatsPermission();
                     result.success(null);
@@ -172,7 +189,7 @@ public class MainActivity extends FlutterActivity {
                 case "setSystemBrightness" -> {
                     Integer brightness = call.argument("brightness");
                     if (brightness != null) {
-                        result.success(setSystemBrightness(brightness));
+                        replyAsync(result, () -> setSystemBrightness(brightness));
                     } else {
                         result.error("INVALID_ARGUMENT", "Missing brightness", null);
                     }
@@ -193,7 +210,7 @@ public class MainActivity extends FlutterActivity {
                 case "dismissAllNotifications" -> result.success(dismissAllNotifications());
                 case "checkOverlayPermission" -> result.success(checkOverlayPermission());
                 case "requestOverlayPermission" -> result.success(requestOverlayPermission());
-                case "checkAccessibilityPermission" -> result.success(isAccessibilityServiceEnabled());
+                case "checkAccessibilityPermission" -> replyAsync(result, this::isAccessibilityServiceEnabled);
                 case "requestAccessibilityPermission" -> result.success(openAccessibilitySettings());
                 case "checkWatchNextPermission" -> result.success(checkWatchNextPermission());
                 case "requestWatchNextPermission" -> {
@@ -214,7 +231,7 @@ public class MainActivity extends FlutterActivity {
                 case "deleteWatchNextProgram" -> {
                     Number id = call.argument("id");
                     if (id != null) {
-                        result.success(deleteWatchNextProgram(id.longValue()));
+                        replyAsync(result, () -> deleteWatchNextProgram(id.longValue()));
                     } else {
                         result.error("INVALID_ARGUMENT", "Missing id", null);
                     }
@@ -224,34 +241,34 @@ public class MainActivity extends FlutterActivity {
                     result.success(launchWatchNextProgram(intentUri));
                 }
                 case "getLatestWeatherData" -> result.success(getLatestWeatherData());
-                case "isBreezyWeatherInstalled" -> result.success(isBreezyWeatherInstalled());
+                case "isBreezyWeatherInstalled" -> replyAsync(result, this::isBreezyWeatherInstalled);
                 case "openBreezyWeather" -> result.success(openBreezyWeather());
                 case "getPackageName" -> result.success(getPackageName());
                 default -> result.notImplemented();
             }
         });
 
-        new EventChannel(messenger, APPS_EVENT_CHANNEL).setStreamHandler(
+        addStreamHandler(messenger, APPS_EVENT_CHANNEL,
                 new LauncherAppsEventStreamHandler(this));
 
-        new EventChannel(messenger, NETWORK_EVENT_CHANNEL).setStreamHandler(
+        addStreamHandler(messenger, NETWORK_EVENT_CHANNEL,
                 new NetworkEventStreamHandler(this));
 
-        new EventChannel(messenger, NOTIFICATIONS_EVENT_CHANNEL).setStreamHandler(
+        addStreamHandler(messenger, NOTIFICATIONS_EVENT_CHANNEL,
                 new EventChannel.StreamHandler() {
                     private LauncherNotificationListenerService.NotificationListener listener;
 
                     @Override
                     public void onListen(Object arguments, EventChannel.EventSink events) {
-                        listener = () -> {
-                            runOnUiThread(() -> {
-                                try {
-                                    events.success(getActiveNotifications());
-                                } catch (Exception e) {
-                                    e.printStackTrace();
-                                }
-                            });
-                        };
+                        // getActiveNotifications() is binder IPC: take the snapshot off the main thread.
+                        listener = () -> sNotificationExecutor.execute(() -> {
+                            try {
+                                List<Map<String, Object>> notifications = getActiveNotifications();
+                                sMainHandler.post(() -> events.success(notifications));
+                            } catch (Exception e) {
+                                Log.e("MainActivity", "Reading active notifications failed", e);
+                            }
+                        });
                         LauncherNotificationListenerService.registerListener(listener);
                         // Send current state immediately
                         listener.onNotificationChanged();
@@ -267,7 +284,7 @@ public class MainActivity extends FlutterActivity {
                 }
         );
 
-        new EventChannel(messenger, WEATHER_EVENT_CHANNEL).setStreamHandler(
+        addStreamHandler(messenger, WEATHER_EVENT_CHANNEL,
                 new EventChannel.StreamHandler() {
                     @Override
                     public void onListen(Object arguments, EventChannel.EventSink events) {
@@ -293,7 +310,7 @@ public class MainActivity extends FlutterActivity {
                 }
         );
 
-        new EventChannel(messenger, WATCH_NEXT_EVENT_CHANNEL).setStreamHandler(
+        addStreamHandler(messenger, WATCH_NEXT_EVENT_CHANNEL,
                 new EventChannel.StreamHandler() {
                     private ContentObserver watchNextObserver;
                     private boolean isObserverRegistered = false;
