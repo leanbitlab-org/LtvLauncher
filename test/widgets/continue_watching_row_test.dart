@@ -91,6 +91,7 @@ void main() {
     when(watchNextService.hasPermission).thenReturn(true);
     when(watchNextService.launch(any)).thenAnswer((_) async => true);
     when(appsService.applications).thenReturn([]);
+    when(appsService.getApp(any)).thenReturn(null);
     when(appsService.getAppIcon(any)).thenAnswer((_) async => Uint8List(0));
   });
 

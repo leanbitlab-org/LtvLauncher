@@ -40,7 +40,7 @@ class ContinueWatchingRow extends StatelessWidget {
             .where((p) =>
                 !hiddenProgramIds.contains(p.id.toString()) &&
                 !hiddenPackages.contains(p.packageName) &&
-                !appsService.applications.any((app) => app.packageName == p.packageName && app.hidden))
+                appsService.getApp(p.packageName)?.hidden != true)
             .where((p) {
               if (hideThreshold <= 0) return true;
               if (p.duration <= 0) return true;
