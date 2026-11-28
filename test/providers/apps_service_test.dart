@@ -977,6 +977,67 @@ void main() {
           ["newer", "older"]);
     });
 
+    test("launchApp moves the app to the front of a last-used category",
+        () async {
+      final channel = MockFLauncherChannel();
+      final database = MockFLauncherDatabase();
+
+      final older = App(
+          packageName: "older",
+          name: "Older",
+          version: "1.0.0",
+          hidden: false,
+          lastLaunchedAt: DateTime(2024, 1, 1));
+      final newer = App(
+          packageName: "newer",
+          name: "Newer",
+          version: "1.0.0",
+          hidden: false,
+          lastLaunchedAt: DateTime(2025, 1, 1));
+
+      when(channel.getApplications()).thenAnswer((_) => Future.value([
+            {'packageName': 'older', 'name': 'Older', 'version': '1.0.0', 'sideloaded': false},
+            {'packageName': 'newer', 'name': 'Newer', 'version': '1.0.0', 'sideloaded': false},
+          ]));
+      when(channel.getApplicationIcon(any))
+          .thenAnswer((_) => Future.value(Uint8List(0)));
+      when(channel.getApplicationBanner(any))
+          .thenAnswer((_) => Future.value(Uint8List(0)));
+      when(channel.launchApp(any)).thenAnswer((_) => Future.value());
+      when(database.getApplications())
+          .thenAnswer((_) => Future.value([older, newer]));
+      when(database.getCategories()).thenAnswer((_) => Future.value([
+            Category(id: 1, name: "Recent", order: 0, sort: CategorySort.lastUsed)
+          ]));
+      when(database.getAppsCategories()).thenAnswer((_) => Future.value([
+            AppCategory(categoryId: 1, appPackageName: "older", order: 0),
+            AppCategory(categoryId: 1, appPackageName: "newer", order: 1),
+          ]));
+      when(database.getLauncherSpacers()).thenAnswer((_) => Future.value([]));
+      when(database.transaction(any)).thenAnswer(
+          (realInvocation) => realInvocation.positionalArguments[0]());
+      when(database.wasCreated).thenReturn(false);
+      when(database.persistApps(any)).thenAnswer((_) => Future.value());
+      when(database.updateApp(any, any)).thenAnswer((_) => Future.value());
+
+      final appsService = AppsService(channel, database);
+      while (!appsService.initialized) {
+        await Future.delayed(const Duration(milliseconds: 10));
+      }
+
+      List<String> order() => appsService.categories[0].applications
+          .map((app) => app.packageName)
+          .toList();
+      expect(order(), ["newer", "older"]);
+
+      final launched = appsService.applications
+          .firstWhere((app) => app.packageName == "older");
+      await appsService.launchApp(launched);
+
+      expect(order(), ["older", "newer"]);
+      verify(channel.launchApp("older")).called(1);
+    });
+
     test(
         "existing install with Non-TV Apps above TV Apps is reordered so TV Apps is on top",
         () async {
