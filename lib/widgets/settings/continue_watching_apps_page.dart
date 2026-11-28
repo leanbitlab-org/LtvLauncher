@@ -18,7 +18,6 @@
 
 import 'dart:typed_data';
 
-import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -285,7 +284,7 @@ class ContinueWatchingAppsPage extends StatelessWidget {
                 )
               else
                 ...activePackages.map((pkg) {
-                  final app = appsService.applications.firstWhereOrNull((a) => a.packageName == pkg);
+                  final app = appsService.getApp(pkg);
                   final appName = (app != null && app.name.isNotEmpty) ? app.name : pkg;
                   final isBlocked = blockedPackages.contains(pkg);
                   final count = watchNextService.programs.where((p) => p.packageName == pkg).length;

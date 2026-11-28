@@ -1,4 +1,3 @@
-import 'package:collection/collection.dart';
 import 'package:flauncher/l10n/app_localizations.dart';
 import 'package:flauncher/models/app.dart';
 import 'package:flauncher/providers/apps_service.dart';
@@ -128,9 +127,7 @@ class NotificationsPanel extends StatelessWidget {
                               itemCount: notifications.length,
                               itemBuilder: (context, index) {
                                 final notification = notifications[index];
-                                final app = appsService.applications.firstWhereOrNull(
-                                  (a) => a.packageName == notification.packageName,
-                                );
+                                final app = appsService.getApp(notification.packageName);
                                 final appName = app?.name ?? notification.packageName;
 
                                 return Padding(

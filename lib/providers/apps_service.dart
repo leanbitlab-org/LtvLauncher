@@ -157,19 +157,22 @@ class AppsService extends ChangeNotifier {
           await _database
               .persistApps((applicationsInfo).map(_buildAppCompanion));
 
+          final Set<Category> categoriesToSort = {};
           for (Map<dynamic, dynamic> applicationInfo in applicationsInfo) {
             App newApp = App.fromSystem(applicationInfo);
             App? existingApp =
                 _applications[newApp.packageName] ?? savedApps[newApp.packageName];
 
             if (existingApp != null) {
-              _updateExistingApp(existingApp, newApp);
+              _updateExistingApp(existingApp, newApp,
+                  categoriesToSort: categoriesToSort);
             } else {
               _applications[newApp.packageName] = newApp;
             }
             _iconCache.remove(newApp.packageName);
             _bannerCache.remove(newApp.packageName);
           }
+          categoriesToSort.forEach(sortCategory);
           break;
         case "PACKAGE_REMOVED":
           String packageName = event['packageName'];
@@ -265,7 +268,10 @@ class AppsService extends ChangeNotifier {
     }
   }
 
-  void _updateExistingApp(App existingApp, App newApp) {
+  /// Pass [categoriesToSort] when updating many apps: touched categories are
+  /// collected there for the caller to sort once, instead of once per app.
+  void _updateExistingApp(App existingApp, App newApp,
+      {Set<Category>? categoriesToSort}) {
     newApp.hidden = existingApp.hidden;
     newApp.lastLaunchedAt = existingApp.lastLaunchedAt;
     newApp.categoryOrders = Map.from(existingApp.categoryOrders);
@@ -286,7 +292,11 @@ class AppsService extends ChangeNotifier {
           } else {
             category.applications.add(newApp);
           }
-          sortCategory(category);
+          if (categoriesToSort != null) {
+            categoriesToSort.add(category);
+          } else {
+            sortCategory(category);
+          }
         }
       }
     }

@@ -18,7 +18,6 @@
 
 import 'dart:typed_data';
 
-import 'package:collection/collection.dart';
 import 'package:flauncher/models/watch_next_program.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
@@ -64,7 +63,7 @@ class _WatchNextInfoPanelState extends State<WatchNextInfoPanel> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final app = widget.appsService.applications.firstWhereOrNull((a) => a.packageName == widget.program.packageName);
+    final app = widget.appsService.getApp(widget.program.packageName);
     final appName = (app != null && app.name.isNotEmpty) ? app.name : widget.program.packageName;
 
     return SidePanelDialog(
