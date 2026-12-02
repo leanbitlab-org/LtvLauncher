@@ -24,10 +24,10 @@ Forked from [FLauncher](https://github.com/osrosal/flauncher) (originally by [et
 
 <table>
   <tr>
-    <td><img src="docs/images/screenshot_1.png" width="160" alt="Home Screen"/></td>
-    <td><img src="docs/images/screenshot_2.png" width="160" alt="Settings Overview"/></td>
-    <td><img src="docs/images/screenshot_3.png" width="160" alt="Category & Layout"/></td>
-    <td><img src="docs/images/screenshot_4.png" width="160" alt="Accessibility & Remap"/></td>
+    <td><img src="docs/images/screenshot_1.png" width="160" alt="Home screen"/></td>
+    <td><img src="docs/images/screenshot_2.png" width="160" alt="Settings"/></td>
+    <td><img src="docs/images/screenshot_3.png" width="160" alt="Sections"/></td>
+    <td><img src="docs/images/screenshot_4.png" width="160" alt="App menu"/></td>
     <td><img src="docs/images/screensaver.gif" width="160" alt="OLED Screensaver"/></td>
   </tr>
 </table>
