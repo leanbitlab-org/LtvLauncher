@@ -22,15 +22,13 @@ Forked from [FLauncher](https://github.com/osrosal/flauncher) (originally by [et
 
 </div>
 
-<table>
-  <tr>
-    <td><img src="docs/images/screenshot_1.png" width="160" alt="Home screen"/></td>
-    <td><img src="docs/images/screenshot_2.png" width="160" alt="Settings"/></td>
-    <td><img src="docs/images/screenshot_3.png" width="160" alt="Sections"/></td>
-    <td><img src="docs/images/screenshot_4.png" width="160" alt="App menu"/></td>
-    <td><img src="docs/images/screensaver.gif" width="160" alt="OLED Screensaver"/></td>
-  </tr>
-</table>
+<p align="center">
+  <img src="docs/images/screenshot_1.png" width="19%" alt="Home screen"/>
+  <img src="docs/images/screenshot_2.png" width="19%" alt="Settings"/>
+  <img src="docs/images/screenshot_3.png" width="19%" alt="Sections"/>
+  <img src="docs/images/screenshot_4.png" width="19%" alt="App menu"/>
+  <img src="docs/images/screensaver.gif" width="19%" alt="OLED Screensaver"/>
+</p>
 
 ## Why LTvLauncher
 
