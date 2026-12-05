@@ -793,131 +793,23 @@ public class MainActivity extends FlutterActivity {
     }
 
     private long getDailyDataUsage() {
-        if (!checkUsageStatsPermission()) {
-            return -1;
-        }
-
-        NetworkStatsManager networkStatsManager = (NetworkStatsManager) getSystemService(Context.NETWORK_STATS_SERVICE);
-        if (networkStatsManager == null)
-            return 0;
-
-
-
-        java.util.Calendar calendar = java.util.Calendar.getInstance();
-        calendar.set(java.util.Calendar.HOUR_OF_DAY, 0);
-        calendar.set(java.util.Calendar.MINUTE, 0);
-        calendar.set(java.util.Calendar.SECOND, 0);
-        calendar.set(java.util.Calendar.MILLISECOND, 0);
-        long startTime = calendar.getTimeInMillis();
-        long endTime = System.currentTimeMillis();
-
-        long totalBytes = 0;
-        try {
-            NetworkStats.Bucket wifiBucket = networkStatsManager.querySummaryForDevice(
-                    ConnectivityManager.TYPE_WIFI,
-                    null,
-                    startTime,
-                    endTime);
-            if (wifiBucket != null) {
-                totalBytes += wifiBucket.getRxBytes() + wifiBucket.getTxBytes();
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        try {
-            NetworkStats.Bucket mobileBucket = networkStatsManager.querySummaryForDevice(
-                    ConnectivityManager.TYPE_MOBILE,
-                    null,
-                    startTime,
-                    endTime);
-            if (mobileBucket != null) {
-                totalBytes += mobileBucket.getRxBytes() + mobileBucket.getTxBytes();
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        try {
-            NetworkStats.Bucket ethernetBucket = networkStatsManager.querySummaryForDevice(
-                    ConnectivityManager.TYPE_ETHERNET,
-                    null,
-                    startTime,
-                    endTime);
-            if (ethernetBucket != null) {
-                totalBytes += ethernetBucket.getRxBytes() + ethernetBucket.getTxBytes();
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        return totalBytes;
+        return getDataUsageSince(java.util.Calendar.getInstance());
     }
 
     private long getWeeklyDataUsage() {
-        if (!checkUsageStatsPermission()) {
-            return -1;
-        }
-
-        NetworkStatsManager networkStatsManager = (NetworkStatsManager) getSystemService(Context.NETWORK_STATS_SERVICE);
-        if (networkStatsManager == null)
-            return 0;
-
-
-
         java.util.Calendar calendar = java.util.Calendar.getInstance();
         calendar.set(java.util.Calendar.DAY_OF_WEEK, calendar.getFirstDayOfWeek());
-        calendar.set(java.util.Calendar.HOUR_OF_DAY, 0);
-        calendar.set(java.util.Calendar.MINUTE, 0);
-        calendar.set(java.util.Calendar.SECOND, 0);
-        calendar.set(java.util.Calendar.MILLISECOND, 0);
-        long startTime = calendar.getTimeInMillis();
-        long endTime = System.currentTimeMillis();
-
-        long totalBytes = 0;
-        try {
-            NetworkStats.Bucket wifiBucket = networkStatsManager.querySummaryForDevice(
-                    ConnectivityManager.TYPE_WIFI,
-                    null,
-                    startTime,
-                    endTime);
-            if (wifiBucket != null) {
-                totalBytes += wifiBucket.getRxBytes() + wifiBucket.getTxBytes();
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        try {
-            NetworkStats.Bucket mobileBucket = networkStatsManager.querySummaryForDevice(
-                    ConnectivityManager.TYPE_MOBILE,
-                    null,
-                    startTime,
-                    endTime);
-            if (mobileBucket != null) {
-                totalBytes += mobileBucket.getRxBytes() + mobileBucket.getTxBytes();
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        try {
-            NetworkStats.Bucket ethernetBucket = networkStatsManager.querySummaryForDevice(
-                    ConnectivityManager.TYPE_ETHERNET,
-                    null,
-                    startTime,
-                    endTime);
-            if (ethernetBucket != null) {
-                totalBytes += ethernetBucket.getRxBytes() + ethernetBucket.getTxBytes();
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        return totalBytes;
+        return getDataUsageSince(calendar);
     }
 
     private long getMonthlyDataUsage() {
+        java.util.Calendar calendar = java.util.Calendar.getInstance();
+        calendar.set(java.util.Calendar.DAY_OF_MONTH, 1);
+        return getDataUsageSince(calendar);
+    }
+
+    // Counts from midnight of the given day until now.
+    private long getDataUsageSince(java.util.Calendar calendar) {
         if (!checkUsageStatsPermission()) {
             return -1;
         }
@@ -926,10 +818,6 @@ public class MainActivity extends FlutterActivity {
         if (networkStatsManager == null)
             return 0;
 
-
-
-        java.util.Calendar calendar = java.util.Calendar.getInstance();
-        calendar.set(java.util.Calendar.DAY_OF_MONTH, 1);
         calendar.set(java.util.Calendar.HOUR_OF_DAY, 0);
         calendar.set(java.util.Calendar.MINUTE, 0);
         calendar.set(java.util.Calendar.SECOND, 0);
@@ -938,43 +826,16 @@ public class MainActivity extends FlutterActivity {
         long endTime = System.currentTimeMillis();
 
         long totalBytes = 0;
-        try {
-            NetworkStats.Bucket wifiBucket = networkStatsManager.querySummaryForDevice(
-                    ConnectivityManager.TYPE_WIFI,
-                    null,
-                    startTime,
-                    endTime);
-            if (wifiBucket != null) {
-                totalBytes += wifiBucket.getRxBytes() + wifiBucket.getTxBytes();
+        int[] types = {ConnectivityManager.TYPE_WIFI, ConnectivityManager.TYPE_MOBILE, ConnectivityManager.TYPE_ETHERNET};
+        for (int type : types) {
+            try {
+                NetworkStats.Bucket bucket = networkStatsManager.querySummaryForDevice(type, null, startTime, endTime);
+                if (bucket != null) {
+                    totalBytes += bucket.getRxBytes() + bucket.getTxBytes();
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
             }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        try {
-            NetworkStats.Bucket mobileBucket = networkStatsManager.querySummaryForDevice(
-                    ConnectivityManager.TYPE_MOBILE,
-                    null,
-                    startTime,
-                    endTime);
-            if (mobileBucket != null) {
-                totalBytes += mobileBucket.getRxBytes() + mobileBucket.getTxBytes();
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        try {
-            NetworkStats.Bucket ethernetBucket = networkStatsManager.querySummaryForDevice(
-                    ConnectivityManager.TYPE_ETHERNET,
-                    null,
-                    startTime,
-                    endTime);
-            if (ethernetBucket != null) {
-                totalBytes += ethernetBucket.getRxBytes() + ethernetBucket.getTxBytes();
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
         }
 
         return totalBytes;
