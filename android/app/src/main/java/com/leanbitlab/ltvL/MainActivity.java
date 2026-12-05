@@ -715,10 +715,6 @@ public class MainActivity extends FlutterActivity {
         return success;
     }
 
-    private byte[] drawableToByteArray(Drawable drawable) {
-        return drawableToByteArray(drawable, 512, 512);
-    }
-
     private byte[] drawableToByteArray(Drawable drawable, int maxWidth, int maxHeight) {
         try {
             int intrinsicWidth = drawable.getIntrinsicWidth();
@@ -794,40 +790,6 @@ public class MainActivity extends FlutterActivity {
             t.printStackTrace();
             return null;
         }
-    }
-
-    private int getActiveNetworkTransportType() {
-        try {
-            ConnectivityManager connectivityManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
-            if (connectivityManager == null) return -1;
-            
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                android.net.Network activeNetwork = connectivityManager.getActiveNetwork();
-                if (activeNetwork != null) {
-                    NetworkCapabilities capabilities = connectivityManager.getNetworkCapabilities(activeNetwork);
-                    if (capabilities != null) {
-                        if (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) {
-                            return ConnectivityManager.TYPE_WIFI;
-                        } else if (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) {
-                            return ConnectivityManager.TYPE_MOBILE;
-                        } else if (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) {
-                            return ConnectivityManager.TYPE_ETHERNET;
-                        } else if (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) {
-                            return ConnectivityManager.TYPE_VPN;
-                        }
-                    }
-                }
-            } else {
-                // noinspection deprecation
-                android.net.NetworkInfo activeNetworkInfo = connectivityManager.getActiveNetworkInfo();
-                if (activeNetworkInfo != null) {
-                    return activeNetworkInfo.getType();
-                }
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return -1;
     }
 
     private long getDailyDataUsage() {
