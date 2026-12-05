@@ -45,17 +45,18 @@ class _WhatsNewDialogState extends State<WhatsNewDialog> {
     }
   }
 
-  ButtonStyle _style(BuildContext context, {required bool filled}) {
+  // Same focus look as the About dialog. An accent-colored border alone is
+  // invisible on a button filled with that color.
+  ButtonStyle _style(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
     return ButtonStyle(
       minimumSize: const WidgetStatePropertyAll(Size.fromHeight(44)),
       shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-      side: WidgetStateProperty.resolveWith((states) => BorderSide(
-            color: states.contains(WidgetState.focused)
-                ? primary
-                : (filled ? Colors.transparent : Colors.white24),
-            width: 2,
-          )),
+      foregroundColor: const WidgetStatePropertyAll(Colors.white),
+      backgroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.focused) ? primary.withOpacity(0.2) : Colors.white.withOpacity(0.06)),
+      side: WidgetStateProperty.resolveWith((states) =>
+          BorderSide(color: states.contains(WidgetState.focused) ? Colors.white : Colors.transparent, width: 2)),
     );
   }
 
@@ -107,7 +108,7 @@ class _WhatsNewDialogState extends State<WhatsNewDialog> {
             ),
             const SizedBox(height: 12),
             OutlinedButton.icon(
-              style: _style(context, filled: false),
+              style: _style(context),
               icon: const Icon(Icons.favorite, color: Color(0xFFE91E63), size: 18),
               label: Text(l.supportUs),
               onPressed: () => showDialog(context: context, builder: (_) => const DonateDialog()),
@@ -116,7 +117,7 @@ class _WhatsNewDialogState extends State<WhatsNewDialog> {
             FilledButton(
               focusNode: _gotItFocus,
               autofocus: true,
-              style: _style(context, filled: true),
+              style: _style(context),
               onPressed: () => Navigator.of(context).pop(),
               child: Text(l.gotIt),
             ),
