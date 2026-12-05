@@ -319,6 +319,7 @@ class SettingsService extends ChangeNotifier {
   void checkSettingsMap(Map<String, dynamic> settingsMap) {
     final known = exportSettingsMap();
     for (final MapEntry(:key, :value) in settingsMap.entries) {
+      if (value == null) continue; // never written
       final Object? expected = key == _gradientUuidKey
           ? ''
           : known[key] ?? _sharedPreferences.get(key);
