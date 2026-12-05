@@ -181,6 +181,42 @@ class LTvLauncherAboutDialog extends StatelessWidget {
                   FLauncherChannel().openUrl("https://www.reddit.com/r/LeanBitLab_/");
                 },
               ),
+              const SizedBox(height: 6),
+
+              // Discord
+              _AboutButton(
+                icon: Icons.headset_mic,
+                iconColor: const Color(0xFF5865F2),
+                label: "Discord",
+                accentColor: accentColor,
+                onPressed: () {
+                  FLauncherChannel().openUrl("https://discord.gg/StrXS7PZqm");
+                },
+              ),
+              const SizedBox(height: 6),
+
+              // X
+              _AboutButton(
+                icon: Icons.alternate_email,
+                iconColor: Colors.white70,
+                label: "X (@LeanBitLab)",
+                accentColor: accentColor,
+                onPressed: () {
+                  FLauncherChannel().openUrl("https://x.com/LeanBitLab");
+                },
+              ),
+              const SizedBox(height: 6),
+
+              // YouTube
+              _AboutButton(
+                icon: Icons.play_circle_outline,
+                iconColor: const Color(0xFFFF0000),
+                label: "YouTube (@LeanBitLab)",
+                accentColor: accentColor,
+                onPressed: () {
+                  FLauncherChannel().openUrl("https://www.youtube.com/@LeanBitLab");
+                },
+              ),
               const SizedBox(height: 10),
 
               // Close Action
