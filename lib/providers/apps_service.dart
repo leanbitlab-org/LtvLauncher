@@ -27,7 +27,6 @@ import 'package:drift/drift.dart';
 import 'package:flauncher/database.dart';
 import 'package:flauncher/flauncher_channel.dart';
 import 'package:flutter/foundation.dart' hide Category;
-import 'package:flutter/widgets.dart';
 import 'package:pool/pool.dart';
 
 import '../models/app.dart';
@@ -727,7 +726,8 @@ class AppsService extends ChangeNotifier {
         order: nextOrder,
       ));
       app.categoryOrders[categoryFound.id] = nextOrder;
-      categoryFound.applications.add(app);
+      // Category lists hold visible apps only; showApplication adds the rest.
+      if (!app.hidden) categoryFound.applications.add(app);
       nextOrder++;
     }
 
@@ -859,72 +859,6 @@ class AppsService extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> moveAppToAdjacentCategory(
-      App app, Category currentCategory, AxisDirection direction) async {
-    int currentSectionIndex = _launcherSections.indexOf(currentCategory);
-    if (currentSectionIndex == -1) {
-      return;
-    }
-
-    Category? targetCategory;
-
-    // Find next valid category (skip spacers)
-    if (direction == AxisDirection.down) {
-      for (int i = currentSectionIndex + 1; i < _launcherSections.length; i++) {
-        if (_launcherSections[i] is Category) {
-          targetCategory = _launcherSections[i] as Category;
-          break;
-        }
-      }
-    } else if (direction == AxisDirection.up) {
-      for (int i = currentSectionIndex - 1; i >= 0; i--) {
-        if (_launcherSections[i] is Category) {
-          targetCategory = _launcherSections[i] as Category;
-          break;
-        }
-      }
-    }
-
-    if (targetCategory == null) {
-      return;
-    }
-
-    // Remove from current
-    await removeFromCategory(app, currentCategory);
-
-    // Add to target
-    // DB Insert Logic
-    // 1. Get current items in target
-    List<App> targetApps = targetCategory.applications;
-
-    // 2. Adjust local list
-    if (direction == AxisDirection.down) {
-      targetApps.insert(0, app); // Insert at top
-    } else {
-      targetApps.add(app); // Insert at bottom
-    }
-
-    int newIndex = direction == AxisDirection.down ? 0 : targetApps.length - 1;
-    setPendingReorderFocus(app.packageName, targetCategory.id, newIndex);
-
-    // 3. Update orders for all items in target category
-    List<AppsCategoriesCompanion> orderedAppCategories = [];
-    for (int i = 0; i < targetApps.length; ++i) {
-      App a = targetApps[i];
-      a.categoryOrders[targetCategory.id] = i; // Update local map
-      orderedAppCategories.add(AppsCategoriesCompanion(
-        categoryId: Value(targetCategory.id),
-        appPackageName: Value(a.packageName),
-        order: Value(i),
-      ));
-    }
-
-    // 4. Batch DB update
-    await _database.replaceAppsCategories(orderedAppCategories);
-
-    notifyListeners();
-  }
-
   void reorderApplication(Category category, int oldIndex, int newIndex) {
     if (!_categoriesById.containsKey(category.id)) {
       return;
@@ -953,32 +887,31 @@ class AppsService extends ChangeNotifier {
       int rowHeight = Category.RowHeight,
       bool shouldNotifyListeners = true}) async {
     int order = _launcherSections.length;
-    int newCategoryId = -1;
+    final newCategoryId = await _database.insertCategory(
+        CategoriesCompanion.insert(
+            name: categoryName,
+            order: order,
+            sort: Value(sort),
+            type: Value(type),
+            columnsCount: Value(columnsCount),
+            rowHeight: Value(rowHeight)));
 
-    try {
-      newCategoryId = await _database.transaction(() async {
-        int newCategoryId = await _database.insertCategory(
-            CategoriesCompanion.insert(name: categoryName, order: order));
-        return newCategoryId;
-      });
+    Category newCategory = Category(
+        id: newCategoryId,
+        name: categoryName,
+        sort: sort,
+        type: type,
+        columnsCount: columnsCount,
+        rowHeight: rowHeight,
+        order: order);
 
-      Category newCategory = Category(
-          id: newCategoryId,
-          name: categoryName,
-          sort: sort,
-          type: type,
-          columnsCount: columnsCount,
-          rowHeight: rowHeight,
-          order: order);
+    _categoriesById[newCategoryId] = newCategory;
+    _invalidateCategoryCache();
+    _launcherSections.add(newCategory);
 
-      _categoriesById[newCategoryId] = newCategory;
-      _invalidateCategoryCache();
-      _launcherSections.add(newCategory);
-
-      if (shouldNotifyListeners) {
-        notifyListeners();
-      }
-    } catch (ex) {}
+    if (shouldNotifyListeners) {
+      notifyListeners();
+    }
 
     return newCategoryId;
   }
@@ -1052,18 +985,27 @@ class AppsService extends ChangeNotifier {
 
     LauncherSection section = _launcherSections[index];
     if (section is Category) {
-      final appsInCategory = List<App>.from(section.applications);
+      // section.applications leaves hidden apps out, but they need a new home too.
+      final appsInCategory = [
+        ...section.applications,
+        ..._applications.values.where(
+            (app) => app.hidden && app.categoryOrders.containsKey(section.id)),
+      ];
       for (final app in appsInCategory) {
         app.categoryOrders.remove(section.id);
       }
 
+      // Drop it first, or it can be picked as its own fallback.
+      _categoriesById.remove(section.id);
+      _invalidateCategoryCache();
+
       final Map<Category, List<App>> fallbackGroups = {};
       for (final app in appsInCategory) {
-        final hasOtherCategories = app.categoryOrders.keys
-            .any((id) => id != section.id && _categoriesById.containsKey(id));
+        final hasOtherCategories =
+            app.categoryOrders.keys.any(_categoriesById.containsKey);
         if (!hasOtherCategories) {
           final targetCategory = _findTargetCategoryForNewApp(app.sideloaded);
-          if (targetCategory != null && targetCategory.id != section.id) {
+          if (targetCategory != null) {
             (fallbackGroups[targetCategory] ??= []).add(app);
           }
         }
@@ -1075,8 +1017,6 @@ class AppsService extends ChangeNotifier {
       }
 
       await _database.deleteCategory(section.id);
-      _categoriesById.remove(section.id);
-      _invalidateCategoryCache();
     } else {
       await _database.deleteSpacer(section.id);
     }

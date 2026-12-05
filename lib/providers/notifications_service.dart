@@ -43,6 +43,7 @@ class NotificationsService extends ChangeNotifier with WidgetsBindingObserver {
   bool _initialized = false;
   StreamSubscription? _subscription;
   int _callCount = 0;
+  int _overlayCallCount = 0;
   SharedPreferences? _prefs;
 
   NotificationsService(this._channel) {
@@ -66,35 +67,15 @@ class NotificationsService extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _init() async {
-    final localCallCount = ++_callCount;
     _prefs = await SharedPreferences.getInstance();
-    if (localCallCount != _callCount) return;
 
     _systemPopupEnabled = _prefs?.getBool('system_notifications_popup') ?? false;
     _hidePersistentNotifications = _prefs?.getBool('hide_persistent_notifications') ?? false;
     final blockedList = _prefs?.getStringList('blocked_notification_packages') ?? [];
     _blockedPackages = blockedList.toSet();
 
-    final bool allowed = await _channel.checkNotificationListenerPermission();
-    if (localCallCount != _callCount) return;
-
-    _hasPermission = allowed;
-
-    final bool overlayAllowed = await _channel.checkOverlayPermission();
-    if (localCallCount != _callCount) return;
-
-    _hasOverlayPermission = overlayAllowed;
-
-    if (_hasPermission) {
-      final List<Map<dynamic, dynamic>> list = await _channel.getActiveNotifications();
-      if (localCallCount != _callCount) return;
-
-      _updateNotificationCounts(list);
-
-      _subscription = _channel.addNotificationsChangedListener((eventList) {
-        _updateNotificationCounts(eventList);
-      });
-    }
+    await checkOverlayPermission();
+    await checkPermission();
 
     _initialized = true;
     notifyListeners();
@@ -261,9 +242,10 @@ class NotificationsService extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> checkOverlayPermission() async {
-    final localCallCount = ++_callCount;
+    // Own counter: on resume this runs alongside checkPermission().
+    final localCallCount = ++_overlayCallCount;
     final bool allowed = await _channel.checkOverlayPermission();
-    if (localCallCount != _callCount) return;
+    if (localCallCount != _overlayCallCount) return;
 
     if (_hasOverlayPermission != allowed) {
       _hasOverlayPermission = allowed;

@@ -314,22 +314,49 @@ class SettingsService extends ChangeNotifier {
     };
   }
 
-  Future<void> importSettingsMap(Map<String, dynamic> settingsMap) async {
-    for (final entry in settingsMap.entries) {
-      final key = entry.key;
-      final value = entry.value;
-      if (value is bool) {
-        await _sharedPreferences.setBool(key, value);
-      } else if (value is int) {
-        await _sharedPreferences.setInt(key, value);
-      } else if (value is double) {
-        await _sharedPreferences.setDouble(key, value);
-      } else if (value is String) {
-        await _sharedPreferences.setString(key, value);
-      } else if (value is List) {
-        await _sharedPreferences.setStringList(key, value.map((e) => e.toString()).toList());
+  /// Throws if a value's type differs from what this key already holds: reading
+  /// it back would throw on every start.
+  void checkSettingsMap(Map<String, dynamic> settingsMap) {
+    final known = exportSettingsMap();
+    for (final MapEntry(:key, :value) in settingsMap.entries) {
+      if (value == null) continue; // never written
+      final Object? expected = key == _gradientUuidKey
+          ? ''
+          : known[key] ?? _sharedPreferences.get(key);
+      final matches = switch (expected) {
+        bool() => value is bool,
+        int() => value is int,
+        double() => value is double,
+        String() => value is String,
+        List() => value is List,
+        _ => true,
+      };
+      if (!matches) {
+        throw FormatException("Invalid value for setting '$key'");
       }
     }
+  }
+
+  static Future<void> writeSettingsMap(
+      SharedPreferences preferences, Map<String, dynamic> settingsMap) async {
+    for (final MapEntry(:key, :value) in settingsMap.entries) {
+      if (value is bool) {
+        await preferences.setBool(key, value);
+      } else if (value is int) {
+        await preferences.setInt(key, value);
+      } else if (value is double) {
+        await preferences.setDouble(key, value);
+      } else if (value is String) {
+        await preferences.setString(key, value);
+      } else if (value is List) {
+        await preferences.setStringList(key, value.map((e) => e.toString()).toList());
+      }
+    }
+  }
+
+  Future<void> importSettingsMap(Map<String, dynamic> settingsMap) async {
+    checkSettingsMap(settingsMap);
+    await writeSettingsMap(_sharedPreferences, settingsMap);
     reload();
   }
 

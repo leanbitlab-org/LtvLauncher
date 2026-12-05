@@ -66,6 +66,56 @@ void main() {
     expect(dbAppsCategories.length, numApps);
   });
 
+  for (final hidden in [false, true]) {
+    test(
+        'deleting "TV Apps" moves its ${hidden ? 'hidden' : 'visible'} apps to another category',
+        () async {
+      when(mockChannel.getApplications()).thenAnswer((_) async => [
+            {'packageName': 'com.example.tv', 'name': 'TV', 'version': '1'}
+          ]);
+      await appsService.refreshState();
+      final app = appsService.getApp('com.example.tv')!;
+      final tv =
+          appsService.categories.firstWhere((c) => c.name == 'TV Apps').id;
+      expect(app.categoryOrders.keys, [tv]);
+      if (hidden) await appsService.hideApplication(app);
+
+      await appsService.deleteSection(appsService.launcherSections
+          .indexWhere((s) => s is Category && s.id == tv));
+
+      final target = (await database.getAppsCategories())
+          .where((r) => r.appPackageName == app.packageName)
+          .single
+          .categoryId;
+      expect(target, isNot(tv));
+      List<String> shown() => appsService.categories
+          .firstWhere((c) => c.id == target)
+          .applications
+          .map((a) => a.packageName)
+          .toList();
+      expect(shown(), hidden ? isEmpty : [app.packageName]);
+      if (hidden) {
+        await appsService.showApplication(app);
+        expect(shown(), [app.packageName]);
+      }
+    });
+  }
+
+  test('addCategory persists every setting', () async {
+    final id = await appsService.addCategory('Grid',
+        sort: CategorySort.alphabetical,
+        type: CategoryType.grid,
+        columnsCount: 8,
+        rowHeight: 140);
+
+    final saved =
+        (await database.getCategories()).firstWhere((c) => c.id == id);
+    expect(saved.sort, CategorySort.alphabetical);
+    expect(saved.type, CategoryType.grid);
+    expect(saved.columnsCount, 8);
+    expect(saved.rowHeight, 140);
+  });
+
   test(
       'refreshState preserves app removal from category across restarts and categorizes new apps',
       () async {

@@ -429,7 +429,7 @@ class _WatchNextCardState extends State<WatchNextCard> with TickerProviderStateM
           _animation.repeat(reverse: true);
         }
         highlightWidget = AnimatedBuilder(
-          animation: CurvedAnimation(parent: _animation, curve: Curves.easeInOut),
+          animation: _animation,
           builder: (context, child) {
             final opacity = 0.4 + (_animation.value * 0.6);
             return IgnorePointer(

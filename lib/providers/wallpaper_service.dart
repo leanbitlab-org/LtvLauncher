@@ -188,6 +188,12 @@ class WallpaperService extends ChangeNotifier {
       await _wallpaperFile.delete();
     }
 
+    // Day/night pictures would stay on top of the gradient. Turning the mode off
+    // keeps the user's files.
+    if (_settingsService.timeBasedWallpaperEnabled) {
+      await _settingsService.setTimeBasedWallpaperEnabled(false);
+    }
+
     await _settingsService.setGradientUuid(fLauncherGradient.uuid);
     // Drop the stale wallpaper image so the gradient shows without a restart.
     await _updateWallpaper(force: true);

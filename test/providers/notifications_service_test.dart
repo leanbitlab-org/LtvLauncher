@@ -44,6 +44,25 @@ void main() {
   });
 
   group('Initialization', () {
+    test('resume checks do not cancel each other', () async {
+      notificationsService = NotificationsService(mockChannel);
+      while (!notificationsService.initialized) {
+        await Future.delayed(Duration.zero);
+      }
+      when(mockChannel.checkNotificationListenerPermission())
+          .thenAnswer((_) async => true);
+      when(mockChannel.checkOverlayPermission()).thenAnswer((_) async => true);
+
+      await Future.wait([
+        notificationsService.checkPermission(),
+        notificationsService.checkOverlayPermission(),
+      ]);
+
+      expect(notificationsService.hasPermission, true);
+      expect(notificationsService.hasOverlayPermission, true);
+      verify(mockChannel.addNotificationsChangedListener(any)).called(1);
+    });
+
     test('initializes with default state when permission denied', () async {
       notificationsService = NotificationsService(mockChannel);
       

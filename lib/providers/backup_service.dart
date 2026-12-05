@@ -242,29 +242,72 @@ class BackupService {
       throw FormatException("Invalid backup file version");
     }
 
-    // 1. Restore SharedPreferences
+    // Parse and check the whole file before writing anything.
     final Map<String, dynamic> settingsMap = Map<String, dynamic>.from(backupData["settings"] as Map);
-    if (settingsService != null) {
-      await settingsService.importSettingsMap(settingsMap);
-    } else {
-      for (final entry in settingsMap.entries) {
-        final key = entry.key;
-        final value = entry.value;
-        if (value is bool) {
-          await _sharedPreferences.setBool(key, value);
-        } else if (value is int) {
-          await _sharedPreferences.setInt(key, value);
-        } else if (value is double) {
-          await _sharedPreferences.setDouble(key, value);
-        } else if (value is String) {
-          await _sharedPreferences.setString(key, value);
-        } else if (value is List) {
-          await _sharedPreferences.setStringList(key, value.map((e) => e.toString()).toList());
-        }
-      }
-    }
+    settingsService?.checkSettingsMap(settingsMap);
 
-    // 2. Restore database tables in a single transaction
+    // Parse Apps
+    final List<dynamic> appsJson = backupData["apps"] as List;
+    final List<AppsCompanion> appsCompanions = appsJson.map((a) {
+      final Map<String, dynamic> map = Map<String, dynamic>.from(a as Map);
+      final int? lla = map["lastLaunchedAt"] as int?;
+      return AppsCompanion(
+        packageName: Value(map["packageName"] as String),
+        name: Value(map["name"] as String),
+        version: Value(map["version"] as String),
+        hidden: Value(map["hidden"] as bool),
+        lastLaunchedAt: Value(lla != null ? DateTime.fromMillisecondsSinceEpoch(lla) : null),
+      );
+    }).toList();
+
+    // Parse Categories
+    final List<dynamic> categoriesJson = backupData["categories"] as List;
+    final List<CategoriesCompanion> categoriesCompanions = categoriesJson.map((c) {
+      final Map<String, dynamic> map = Map<String, dynamic>.from(c as Map);
+      final int sortIndex = (map["sort"] as num?)?.toInt() ?? 0;
+      final CategorySort sort = (sortIndex >= 0 && sortIndex < CategorySort.values.length)
+          ? CategorySort.values[sortIndex]
+          : CategorySort.manual;
+
+      final int typeIndex = (map["type"] as num?)?.toInt() ?? 0;
+      final CategoryType type = (typeIndex >= 0 && typeIndex < CategoryType.values.length)
+          ? CategoryType.values[typeIndex]
+          : CategoryType.grid;
+
+      return CategoriesCompanion(
+        id: Value(map["id"] as int),
+        name: Value(map["name"] as String),
+        sort: Value(sort),
+        type: Value(type),
+        rowHeight: Value(map["rowHeight"] as int),
+        columnsCount: Value(map["columnsCount"] as int),
+        order: Value(map["order"] as int),
+      );
+    }).toList();
+
+    // Parse AppsCategories
+    final List<dynamic> appsCategoriesJson = backupData["appsCategories"] as List;
+    final List<AppsCategoriesCompanion> appsCategoriesCompanions = appsCategoriesJson.map((ac) {
+      final Map<String, dynamic> map = Map<String, dynamic>.from(ac as Map);
+      return AppsCategoriesCompanion(
+        categoryId: Value(map["categoryId"] as int),
+        appPackageName: Value(map["appPackageName"] as String),
+        order: Value(map["order"] as int),
+      );
+    }).toList();
+
+    // Parse Spacers
+    final List<dynamic> spacersJson = backupData["spacers"] as List;
+    final List<LauncherSpacersCompanion> spacersCompanions = spacersJson.map((s) {
+      final Map<String, dynamic> map = Map<String, dynamic>.from(s as Map);
+      return LauncherSpacersCompanion(
+        id: Value(map["id"] as int),
+        height: Value(map["height"] as int),
+        order: Value(map["order"] as int),
+      );
+    }).toList();
+
+    // 1. Restore database tables in a single transaction
     await _database.transaction(() async {
       // Clear existing records
       await _database.customStatement('DELETE FROM apps_categories;');
@@ -272,79 +315,20 @@ class BackupService {
       await _database.customStatement('DELETE FROM categories;');
       await _database.customStatement('DELETE FROM apps;');
 
-      // Insert Apps
-      final List<dynamic> appsJson = backupData["apps"] as List;
-      final List<AppsCompanion> appsCompanions = appsJson.map((a) {
-        final Map<String, dynamic> map = Map<String, dynamic>.from(a as Map);
-        final int? lla = map["lastLaunchedAt"] as int?;
-        return AppsCompanion(
-          packageName: Value(map["packageName"] as String),
-          name: Value(map["name"] as String),
-          version: Value(map["version"] as String),
-          hidden: Value(map["hidden"] as bool),
-          lastLaunchedAt: Value(lla != null ? DateTime.fromMillisecondsSinceEpoch(lla) : null),
-        );
-      }).toList();
       await _database.batch((batch) {
         batch.insertAll(_database.apps, appsCompanions);
-      });
-
-      // Insert Categories
-      final List<dynamic> categoriesJson = backupData["categories"] as List;
-      final List<CategoriesCompanion> categoriesCompanions = categoriesJson.map((c) {
-        final Map<String, dynamic> map = Map<String, dynamic>.from(c as Map);
-        final int sortIndex = (map["sort"] as num?)?.toInt() ?? 0;
-        final CategorySort sort = (sortIndex >= 0 && sortIndex < CategorySort.values.length)
-            ? CategorySort.values[sortIndex]
-            : CategorySort.manual;
-
-        final int typeIndex = (map["type"] as num?)?.toInt() ?? 0;
-        final CategoryType type = (typeIndex >= 0 && typeIndex < CategoryType.values.length)
-            ? CategoryType.values[typeIndex]
-            : CategoryType.grid;
-
-        return CategoriesCompanion(
-          id: Value(map["id"] as int),
-          name: Value(map["name"] as String),
-          sort: Value(sort),
-          type: Value(type),
-          rowHeight: Value(map["rowHeight"] as int),
-          columnsCount: Value(map["columnsCount"] as int),
-          order: Value(map["order"] as int),
-        );
-      }).toList();
-      await _database.batch((batch) {
         batch.insertAll(_database.categories, categoriesCompanions);
-      });
-
-      // Insert AppsCategories
-      final List<dynamic> appsCategoriesJson = backupData["appsCategories"] as List;
-      final List<AppsCategoriesCompanion> appsCategoriesCompanions = appsCategoriesJson.map((ac) {
-        final Map<String, dynamic> map = Map<String, dynamic>.from(ac as Map);
-        return AppsCategoriesCompanion(
-          categoryId: Value(map["categoryId"] as int),
-          appPackageName: Value(map["appPackageName"] as String),
-          order: Value(map["order"] as int),
-        );
-      }).toList();
-      await _database.batch((batch) {
         batch.insertAll(_database.appsCategories, appsCategoriesCompanions);
-      });
-
-      // Insert Spacers
-      final List<dynamic> spacersJson = backupData["spacers"] as List;
-      final List<LauncherSpacersCompanion> spacersCompanions = spacersJson.map((s) {
-        final Map<String, dynamic> map = Map<String, dynamic>.from(s as Map);
-        return LauncherSpacersCompanion(
-          id: Value(map["id"] as int),
-          height: Value(map["height"] as int),
-          order: Value(map["order"] as int),
-        );
-      }).toList();
-      await _database.batch((batch) {
         batch.insertAll(_database.launcherSpacers, spacersCompanions);
       });
     });
+
+    // 2. Restore settings, only once the database restore has succeeded
+    if (settingsService != null) {
+      await settingsService.importSettingsMap(settingsMap);
+    } else {
+      await SettingsService.writeSettingsMap(_sharedPreferences, settingsMap);
+    }
   }
 }
 
