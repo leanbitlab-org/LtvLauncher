@@ -70,6 +70,8 @@ public class NetworkEventStreamHandler implements EventChannel.StreamHandler
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 if (_networkCallback != null) {
                     _connectivityManager.unregisterNetworkCallback(_networkCallback);
+                    // Unregistering does not call onLost, so drop the telephony listener here.
+                    ((NetworkCallbackImpl) _networkCallback).stopTelephonyUpdates();
                     _networkCallback = null;
                 }
             }
@@ -105,6 +107,16 @@ public class NetworkEventStreamHandler implements EventChannel.StreamHandler
             }
         }
 
+        void stopTelephonyUpdates()
+        {
+            if (_phoneStateListener != null) {
+                TelephonyManager manager = (TelephonyManager) _context.getSystemService(Context.TELEPHONY_SERVICE);
+                //noinspection deprecation
+                manager.listen(_phoneStateListener, PhoneStateListener.LISTEN_NONE);
+                _phoneStateListener = null;
+            }
+        }
+
         @Override
         public void onAvailable(@NonNull Network network) {
             Map<String, Object> map = NetworkUtils.getNetworkInformation(_context, network);
@@ -130,12 +142,7 @@ public class NetworkEventStreamHandler implements EventChannel.StreamHandler
 
         @Override
         public void onLost(@NonNull Network network) {
-            if (_phoneStateListener != null) {
-                TelephonyManager manager = (TelephonyManager) _context.getSystemService(Context.TELEPHONY_SERVICE);
-                //noinspection deprecation
-                manager.listen(_phoneStateListener, PhoneStateListener.LISTEN_NONE);
-                _phoneStateListener = null;
-            }
+            stopTelephonyUpdates();
 
             Network activeNetwork = _connectivityManager.getActiveNetwork();
             if (activeNetwork == null) {
@@ -155,6 +162,16 @@ public class NetworkEventStreamHandler implements EventChannel.StreamHandler
         public NetworkCallbackImplApi31(EventChannel.EventSink eventSink, Handler handler)
         {
             super(eventSink, handler);
+        }
+
+        @Override
+        void stopTelephonyUpdates()
+        {
+            if (_telephonyCallback != null) {
+                TelephonyManager manager = (TelephonyManager) _context.getSystemService(Context.TELEPHONY_SERVICE);
+                manager.unregisterTelephonyCallback(_telephonyCallback);
+                _telephonyCallback = null;
+            }
         }
 
         @Override
@@ -183,11 +200,7 @@ public class NetworkEventStreamHandler implements EventChannel.StreamHandler
 
         @Override
         public void onLost(@NonNull Network network) {
-            if (_telephonyCallback != null) {
-                TelephonyManager manager = (TelephonyManager) _context.getSystemService(Context.TELEPHONY_SERVICE);
-                manager.unregisterTelephonyCallback(_telephonyCallback);
-                _telephonyCallback = null;
-            }
+            stopTelephonyUpdates();
 
             Network activeNetwork = _connectivityManager.getActiveNetwork();
             if (activeNetwork == null) {
