@@ -66,29 +66,40 @@ void main() {
     expect(dbAppsCategories.length, numApps);
   });
 
-  test('deleting "TV Apps" moves its apps to another category', () async {
-    final tv =
-        appsService.categories.firstWhere((c) => c.name == 'TV Apps').id;
-    final app = App(
-        packageName: 'com.example.tv',
-        name: 'TV',
-        version: '1',
-        hidden: false);
-    await database.persistApps([
-      AppsCompanion.insert(
-          packageName: app.packageName, name: app.name, version: app.version)
-    ]);
-    await appsService.addAllToCategory(
-        [app], appsService.categories.firstWhere((c) => c.id == tv));
+  for (final hidden in [false, true]) {
+    test(
+        'deleting "TV Apps" moves its ${hidden ? 'hidden' : 'visible'} apps to another category',
+        () async {
+      when(mockChannel.getApplications()).thenAnswer((_) async => [
+            {'packageName': 'com.example.tv', 'name': 'TV', 'version': '1'}
+          ]);
+      await appsService.refreshState();
+      final app = appsService.getApp('com.example.tv')!;
+      final tv =
+          appsService.categories.firstWhere((c) => c.name == 'TV Apps').id;
+      expect(app.categoryOrders.keys, [tv]);
+      if (hidden) await appsService.hideApplication(app);
 
-    await appsService.deleteSection(appsService.launcherSections
-        .indexWhere((s) => s is Category && s.id == tv));
+      await appsService.deleteSection(appsService.launcherSections
+          .indexWhere((s) => s is Category && s.id == tv));
 
-    final rows = (await database.getAppsCategories())
-        .where((r) => r.appPackageName == app.packageName);
-    expect(rows, isNotEmpty);
-    expect(rows.map((r) => r.categoryId), isNot(contains(tv)));
-  });
+      final target = (await database.getAppsCategories())
+          .where((r) => r.appPackageName == app.packageName)
+          .single
+          .categoryId;
+      expect(target, isNot(tv));
+      List<String> shown() => appsService.categories
+          .firstWhere((c) => c.id == target)
+          .applications
+          .map((a) => a.packageName)
+          .toList();
+      expect(shown(), hidden ? isEmpty : [app.packageName]);
+      if (hidden) {
+        await appsService.showApplication(app);
+        expect(shown(), [app.packageName]);
+      }
+    });
+  }
 
   test('addCategory persists every setting', () async {
     final id = await appsService.addCategory('Grid',

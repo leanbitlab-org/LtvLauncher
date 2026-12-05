@@ -726,7 +726,8 @@ class AppsService extends ChangeNotifier {
         order: nextOrder,
       ));
       app.categoryOrders[categoryFound.id] = nextOrder;
-      categoryFound.applications.add(app);
+      // Category lists hold visible apps only; showApplication adds the rest.
+      if (!app.hidden) categoryFound.applications.add(app);
       nextOrder++;
     }
 
@@ -984,7 +985,12 @@ class AppsService extends ChangeNotifier {
 
     LauncherSection section = _launcherSections[index];
     if (section is Category) {
-      final appsInCategory = List<App>.from(section.applications);
+      // section.applications leaves hidden apps out, but they need a new home too.
+      final appsInCategory = [
+        ...section.applications,
+        ..._applications.values.where(
+            (app) => app.hidden && app.categoryOrders.containsKey(section.id)),
+      ];
       for (final app in appsInCategory) {
         app.categoryOrders.remove(section.id);
       }
