@@ -399,9 +399,11 @@ class _AppCardState extends State<AppCard> with TickerProviderStateMixin {
                                       );
                                     }
                                     if (animationEnabled) {
-                                      _animation.repeat(reverse: true);
+                                      if (!_animation.isAnimating) {
+                                        _animation.repeat(reverse: true);
+                                      }
                                       return AnimatedBuilder(
-                                        animation: CurvedAnimation(parent: _animation, curve: Curves.easeInOut),
+                                        animation: _animation,
                                         builder: (context, child) {
                                           final opacity = 0.4 + (_animation.value * 0.6);
 
