@@ -476,6 +476,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dpadDismissHint => 'Links: Verwerfen • OK: Optionen';
 
   @override
+  String get dpadOptionsHint => 'OK: Optionen';
+
+  @override
   String get autoAddNewApps => 'Neu installierte Apps zum Launcher hinzufügen';
 
   @override

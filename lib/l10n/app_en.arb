@@ -187,6 +187,7 @@
     "notificationsAllowed": "Notifications Allowed",
     "notificationsBlocked": "Notifications Blocked",
     "dpadDismissHint": "Left: Dismiss • OK: Options",
+    "dpadOptionsHint": "OK: Options",
     "autoAddNewApps": "Add newly installed apps to launcher",
     "whatsNew": "What's new",
     "supportUs": "Support us",

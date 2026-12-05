@@ -476,6 +476,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get dpadDismissHint => '왼쪽: 닫기 • 확인: 옵션';
 
   @override
+  String get dpadOptionsHint => '확인: 옵션';
+
+  @override
   String get autoAddNewApps => '새로 설치된 앱을 런처에 추가';
 
   @override

@@ -476,6 +476,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dpadDismissHint => '左: 非表示 • OK: オプション';
 
   @override
+  String get dpadOptionsHint => 'OK: オプション';
+
+  @override
   String get autoAddNewApps => '新しくインストールしたアプリをランチャーに追加';
 
   @override

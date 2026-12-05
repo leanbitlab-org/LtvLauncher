@@ -180,6 +180,7 @@
     "notificationsAllowed": "Notificaciones permitidas",
     "notificationsBlocked": "Notificaciones bloqueadas",
     "dpadDismissHint": "Izquierda: Descartar • OK: Opciones",
+    "dpadOptionsHint": "OK: Opciones",
     "screensaverAnimation": "Animación del salvapantallas",
     "screensaverAnimationBounce": "Rebote DVD",
     "screensaverAnimationBounceSubtitle": "Rebote clásico de logotipo DVD con cambio de color al chocar",

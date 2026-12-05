@@ -476,6 +476,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get dpadDismissHint => 'बायां: हटाएं • ठीक है: विकल्प';
 
   @override
+  String get dpadOptionsHint => 'ठीक है: विकल्प';
+
+  @override
   String get autoAddNewApps => 'नए इंस्टॉल किए गए ऐप्स को लॉन्चर में जोड़ें';
 
   @override

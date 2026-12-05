@@ -180,6 +180,7 @@
     "notificationsAllowed": "Notifications autorisées",
     "notificationsBlocked": "Notifications bloquées",
     "dpadDismissHint": "Gauche: Ignorer • OK: Options",
+    "dpadOptionsHint": "OK: Options",
     "screensaverAnimation": "Animation de l'économiseur d'écran",
     "screensaverAnimationBounce": "Rebond DVD",
     "screensaverAnimationBounceSubtitle": "Rebond classique style logo DVD avec changement de couleur",

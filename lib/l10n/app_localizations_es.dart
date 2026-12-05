@@ -476,6 +476,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dpadDismissHint => 'Izquierda: Descartar • OK: Opciones';
 
   @override
+  String get dpadOptionsHint => 'OK: Opciones';
+
+  @override
   String get autoAddNewApps => 'Añadir aplicaciones recién instaladas al iniciador';
 
   @override

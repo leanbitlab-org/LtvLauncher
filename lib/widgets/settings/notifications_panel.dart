@@ -137,13 +137,19 @@ class NotificationsPanel extends StatelessWidget {
                                     borderRadius: BorderRadius.circular(12),
                                     clipBehavior: Clip.antiAlias,
                                     child: Focus(
+                                      // Only listens for keys: the tile below is what takes focus.
+                                      canRequestFocus: false,
+                                      skipTraversal: true,
                                       onKeyEvent: (node, event) {
-                                        if (event is KeyDownEvent) {
-                                          if (event.logicalKey == LogicalKeyboardKey.arrowLeft &&
-                                              notification.isClearable) {
+                                        // Left never moves focus, held or on a persistent row.
+                                        if (event.logicalKey == LogicalKeyboardKey.arrowLeft &&
+                                            event is! KeyUpEvent) {
+                                          if (event is KeyDownEvent && notification.isClearable) {
                                             notificationsService.dismiss(notification.key);
-                                            return KeyEventResult.handled;
                                           }
+                                          return KeyEventResult.handled;
+                                        }
+                                        if (event is KeyDownEvent) {
                                           if (event.logicalKey == LogicalKeyboardKey.contextMenu ||
                                               event.logicalKey == LogicalKeyboardKey.arrowRight) {
                                             _showNotificationOptions(
@@ -231,7 +237,9 @@ class NotificationsPanel extends StatelessWidget {
                                               ),
                                             const SizedBox(height: 4),
                                             Text(
-                                              localizations.dpadDismissHint,
+                                              notification.isClearable
+                                                  ? localizations.dpadDismissHint
+                                                  : localizations.dpadOptionsHint,
                                               style: const TextStyle(fontSize: 10, color: Colors.white38),
                                             ),
                                           ],

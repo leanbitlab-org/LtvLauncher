@@ -145,6 +145,7 @@
     "notificationsAllowed": "Obvestila dovoljena",
     "notificationsBlocked": "Obvestila blokirana",
     "dpadDismissHint": "Levo: Opusti • OK: Možnosti",
+    "dpadOptionsHint": "OK: Možnosti",
     "screensaverAnimation": "Animacija ohranjevalnika zaslona",
     "screensaverAnimationBounce": "DVD odboj",
     "screensaverAnimationBounceSubtitle": "Klasičen odboj logotipa s spreminjanjem barv ob stenah",

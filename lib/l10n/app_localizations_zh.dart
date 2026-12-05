@@ -476,6 +476,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dpadDismissHint => '左键: 关闭 • 确定: 选项';
 
   @override
+  String get dpadOptionsHint => '确定: 选项';
+
+  @override
   String get autoAddNewApps => '将新安装的应用添加到启动器';
 
   @override

@@ -476,6 +476,9 @@ class AppLocalizationsSl extends AppLocalizations {
   String get dpadDismissHint => 'Levo: Opusti • OK: Možnosti';
 
   @override
+  String get dpadOptionsHint => 'OK: Možnosti';
+
+  @override
   String get autoAddNewApps => 'Dodaj na novo nameščene aplikacije v zaganjalnik';
 
   @override

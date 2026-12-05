@@ -180,6 +180,7 @@
     "notificationsAllowed": "Bildirimlere İzin Verildi",
     "notificationsBlocked": "Bildirimler Engellendi",
     "dpadDismissHint": "Sol: Kapat • Tamam: Seçenekler",
+    "dpadOptionsHint": "Tamam: Seçenekler",
     "screensaverAnimation": "Ekran koruyucu animasyonu",
     "screensaverAnimationBounce": "DVD sekmesi",
     "screensaverAnimationBounceSubtitle": "Kenarlara çarptıkça renk değiştiren klasik DVD logosu sekmesi",

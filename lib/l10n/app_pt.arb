@@ -180,6 +180,7 @@
     "notificationsAllowed": "Notificações permitidas",
     "notificationsBlocked": "Notificações bloqueadas",
     "dpadDismissHint": "Esquerda: Descartar • OK: Opções",
+    "dpadOptionsHint": "OK: Opções",
     "screensaverAnimation": "Animação do protetor de tela",
     "screensaverAnimationBounce": "Salto DVD",
     "screensaverAnimationBounceSubtitle": "Salto clássico de logo DVD com mudança de cor nas bordas",
