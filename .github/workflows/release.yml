@@ -49,11 +49,17 @@ jobs:
       - name: Generate Database Migrations Schema
         run: flutter pub run drift_dev schema generate drift_schemas/ test/generated_migrations/
 
+      - name: Run Tests
+        run: flutter test
+
       - name: Configure Keystore Signing
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-        if: ${{ env.KEYSTORE_BASE64 != '' }}
         run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::KEYSTORE_BASE64 is empty, refusing to publish unsigned APKs"
+            exit 1
+          fi
           python3 -c "import os, base64; s = os.environ['KEYSTORE_BASE64']; s = ''.join(s.split()); m = len(s) % 4; s += '=' * (4 - m) if m else ''; open('android/my-release-key.jks', 'wb').write(base64.b64decode(s))"
 
       - name: Build Release APKs
