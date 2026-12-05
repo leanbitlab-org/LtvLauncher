@@ -1370,7 +1370,12 @@ public class MainActivity extends FlutterActivity {
         }
         try {
             Intent intent = Intent.parseUri(intentUri, Intent.URI_INTENT_SCHEME);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            // The link comes from another app: never let it grant access to our files.
+            intent.setFlags((intent.getFlags() & ~(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                    | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+                    | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION))
+                    | Intent.FLAG_ACTIVITY_NEW_TASK);
             intent.setSelector(null);
             return tryStartActivity(intent);
         } catch (Exception e) {
