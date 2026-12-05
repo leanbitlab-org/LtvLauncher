@@ -1,0 +1,6 @@
+- Added Discord, X and YouTube links to the About screen.
+- Fixed D-pad focus leaving the notifications panel on persistent notifications.
+- Fixed focus not showing on the update popup buttons.
+- Fixed category settings and apps of deleted categories not being kept correctly.
+- Fixed backup restore applying part of a file with invalid settings.
+- Fixed gradient wallpapers staying hidden behind day/night wallpapers.
