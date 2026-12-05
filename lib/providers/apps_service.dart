@@ -27,7 +27,6 @@ import 'package:drift/drift.dart';
 import 'package:flauncher/database.dart';
 import 'package:flauncher/flauncher_channel.dart';
 import 'package:flutter/foundation.dart' hide Category;
-import 'package:flutter/widgets.dart';
 import 'package:pool/pool.dart';
 
 import '../models/app.dart';
@@ -856,72 +855,6 @@ class AppsService extends ChangeNotifier {
       ));
     }
     await _database.replaceAppsCategories(orderedAppCategories);
-    notifyListeners();
-  }
-
-  Future<void> moveAppToAdjacentCategory(
-      App app, Category currentCategory, AxisDirection direction) async {
-    int currentSectionIndex = _launcherSections.indexOf(currentCategory);
-    if (currentSectionIndex == -1) {
-      return;
-    }
-
-    Category? targetCategory;
-
-    // Find next valid category (skip spacers)
-    if (direction == AxisDirection.down) {
-      for (int i = currentSectionIndex + 1; i < _launcherSections.length; i++) {
-        if (_launcherSections[i] is Category) {
-          targetCategory = _launcherSections[i] as Category;
-          break;
-        }
-      }
-    } else if (direction == AxisDirection.up) {
-      for (int i = currentSectionIndex - 1; i >= 0; i--) {
-        if (_launcherSections[i] is Category) {
-          targetCategory = _launcherSections[i] as Category;
-          break;
-        }
-      }
-    }
-
-    if (targetCategory == null) {
-      return;
-    }
-
-    // Remove from current
-    await removeFromCategory(app, currentCategory);
-
-    // Add to target
-    // DB Insert Logic
-    // 1. Get current items in target
-    List<App> targetApps = targetCategory.applications;
-
-    // 2. Adjust local list
-    if (direction == AxisDirection.down) {
-      targetApps.insert(0, app); // Insert at top
-    } else {
-      targetApps.add(app); // Insert at bottom
-    }
-
-    int newIndex = direction == AxisDirection.down ? 0 : targetApps.length - 1;
-    setPendingReorderFocus(app.packageName, targetCategory.id, newIndex);
-
-    // 3. Update orders for all items in target category
-    List<AppsCategoriesCompanion> orderedAppCategories = [];
-    for (int i = 0; i < targetApps.length; ++i) {
-      App a = targetApps[i];
-      a.categoryOrders[targetCategory.id] = i; // Update local map
-      orderedAppCategories.add(AppsCategoriesCompanion(
-        categoryId: Value(targetCategory.id),
-        appPackageName: Value(a.packageName),
-        order: Value(i),
-      ));
-    }
-
-    // 4. Batch DB update
-    await _database.replaceAppsCategories(orderedAppCategories);
-
     notifyListeners();
   }
 
