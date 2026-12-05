@@ -66,6 +66,45 @@ void main() {
     expect(dbAppsCategories.length, numApps);
   });
 
+  test('deleting "TV Apps" moves its apps to another category', () async {
+    final tv =
+        appsService.categories.firstWhere((c) => c.name == 'TV Apps').id;
+    final app = App(
+        packageName: 'com.example.tv',
+        name: 'TV',
+        version: '1',
+        hidden: false);
+    await database.persistApps([
+      AppsCompanion.insert(
+          packageName: app.packageName, name: app.name, version: app.version)
+    ]);
+    await appsService.addAllToCategory(
+        [app], appsService.categories.firstWhere((c) => c.id == tv));
+
+    await appsService.deleteSection(appsService.launcherSections
+        .indexWhere((s) => s is Category && s.id == tv));
+
+    final rows = (await database.getAppsCategories())
+        .where((r) => r.appPackageName == app.packageName);
+    expect(rows, isNotEmpty);
+    expect(rows.map((r) => r.categoryId), isNot(contains(tv)));
+  });
+
+  test('addCategory persists every setting', () async {
+    final id = await appsService.addCategory('Grid',
+        sort: CategorySort.alphabetical,
+        type: CategoryType.grid,
+        columnsCount: 8,
+        rowHeight: 140);
+
+    final saved =
+        (await database.getCategories()).firstWhere((c) => c.id == id);
+    expect(saved.sort, CategorySort.alphabetical);
+    expect(saved.type, CategoryType.grid);
+    expect(saved.columnsCount, 8);
+    expect(saved.rowHeight, 140);
+  });
+
   test(
       'refreshState preserves app removal from category across restarts and categorizes new apps',
       () async {
