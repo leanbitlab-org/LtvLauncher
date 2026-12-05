@@ -83,6 +83,19 @@ void main() {
     expect(wallpaperService.wallpaper, null);
   });
 
+  test("setGradient turns time based wallpaper off", () async {
+    final settingsService = MockSettingsService();
+    when(settingsService.timeBasedWallpaperEnabled).thenReturn(true);
+    final wallpaperService =
+        WallpaperService(MockFLauncherChannel(), settingsService);
+    await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
+
+    await wallpaperService.setGradient(FLauncherGradients.greatWhale);
+
+    verify(settingsService.setTimeBasedWallpaperEnabled(false));
+    wallpaperService.dispose();
+  });
+
   group("getGradient", () {
     test("without uuid from settings", () async {
       final fLauncherChannel = MockFLauncherChannel();
