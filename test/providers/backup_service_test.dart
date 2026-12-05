@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 import 'package:flauncher/database.dart';
 import 'package:flauncher/models/category.dart';
 import 'package:flauncher/providers/backup_service.dart';
+import 'package:flauncher/providers/settings_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -171,5 +172,28 @@ void main() {
     expect(categories.length, 1);
     expect(categories[0].sort, CategorySort.manual);
     expect(categories[0].type, CategoryType.grid);
+  });
+
+  test("a bad backup changes neither settings nor database", () async {
+    await sharedPreferences.setString("themes", "modern");
+    await database.persistApps([
+      AppsCompanion.insert(
+          packageName: "com.test.keep", name: "Keep", version: "1"),
+    ]);
+    final settingsService = SettingsService(sharedPreferences);
+    final file = File('${tempDir.path}/bad.json');
+    const good = '"apps":[],"categories":[],"appsCategories":[],"spacers":[]';
+
+    for (final content in [
+      '{"version":1,"settings":{"themes":5},$good}',
+      '{"version":1,"settings":{"themes":"classic"},"apps":[]}',
+    ]) {
+      await file.writeAsString(content);
+      await expectLater(backupService.importBackup(file, settingsService),
+          throwsA(anything));
+      expect(sharedPreferences.get("themes"), "modern");
+      expect((await database.getApplications()).single.packageName,
+          "com.test.keep");
+    }
   });
 }
