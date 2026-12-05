@@ -476,6 +476,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get dpadDismissHint => 'Вліво: Закрити • OK: Параметри';
 
   @override
+  String get dpadOptionsHint => 'OK: Параметри';
+
+  @override
   String get autoAddNewApps => 'Додавати щойно встановлені додатки до лаунчера';
 
   @override

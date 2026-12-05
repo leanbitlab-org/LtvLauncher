@@ -180,6 +180,7 @@
     "notificationsAllowed": "सूचनाएं चालू हैं",
     "notificationsBlocked": "सूचनाएं अवरुद्ध हैं",
     "dpadDismissHint": "बायां: हटाएं • ठीक है: विकल्प",
+    "dpadOptionsHint": "ठीक है: विकल्प",
     "screensaverAnimation": "स्क्रीनसेवर एनिमेशन",
     "screensaverAnimationBounce": "डीवीडी बाउंस",
     "screensaverAnimationBounceSubtitle": "दीवार से टकराने पर रंग बदलने वाला क्लासिक डीवीडी लोगो बाउंस",

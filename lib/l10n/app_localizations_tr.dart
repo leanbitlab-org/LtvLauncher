@@ -476,6 +476,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dpadDismissHint => 'Sol: Kapat • Tamam: Seçenekler';
 
   @override
+  String get dpadOptionsHint => 'Tamam: Seçenekler';
+
+  @override
   String get autoAddNewApps => 'Yeni yüklenen uygulamaları başlatıcıya ekle';
 
   @override

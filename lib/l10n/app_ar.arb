@@ -180,6 +180,7 @@
     "notificationsAllowed": "الإشعارات مسموحة",
     "notificationsBlocked": "الإشعارات محظورة",
     "dpadDismissHint": "يسار: تجاهل • موافق: خيارات",
+    "dpadOptionsHint": "موافق: خيارات",
     "screensaverAnimation": "حركة شاشة التوقف",
     "screensaverAnimationBounce": "ارتداد DVD",
     "screensaverAnimationBounceSubtitle": "ارتداد شعار DVD الكلاسيكي مع تغير الألوان عند الحواف",

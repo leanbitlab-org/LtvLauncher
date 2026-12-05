@@ -180,6 +180,7 @@
     "notificationsAllowed": "Benachrichtigungen erlaubt",
     "notificationsBlocked": "Benachrichtigungen blockiert",
     "dpadDismissHint": "Links: Verwerfen • OK: Optionen",
+    "dpadOptionsHint": "OK: Optionen",
     "screensaverAnimation": "Bildschirmschoner-Animation",
     "screensaverAnimationBounce": "DVD-Abprall",
     "screensaverAnimationBounceSubtitle": "Klassischer DVD-Logo-Abprall mit Farbwechsel an den Rändern",

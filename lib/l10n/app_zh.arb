@@ -180,6 +180,7 @@
     "notificationsAllowed": "允许通知",
     "notificationsBlocked": "已屏蔽通知",
     "dpadDismissHint": "左键: 关闭 • 确定: 选项",
+    "dpadOptionsHint": "确定: 选项",
     "screensaverAnimation": "屏幕保护动画",
     "screensaverAnimationBounce": "DVD 弹跳",
     "screensaverAnimationBounceSubtitle": "经典 DVD 图标边缘碰撞变色弹跳",

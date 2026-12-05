@@ -476,6 +476,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dpadDismissHint => 'يسار: تجاهل • موافق: خيارات';
 
   @override
+  String get dpadOptionsHint => 'موافق: خيارات';
+
+  @override
   String get autoAddNewApps => 'إضافة التطبيقات المثبتة حديثاً إلى المشغل';
 
   @override

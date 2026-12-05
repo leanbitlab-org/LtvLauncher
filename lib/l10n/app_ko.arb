@@ -180,6 +180,7 @@
     "notificationsAllowed": "알림 허용됨",
     "notificationsBlocked": "알림 차단됨",
     "dpadDismissHint": "왼쪽: 닫기 • 확인: 옵션",
+    "dpadOptionsHint": "확인: 옵션",
     "screensaverAnimation": "화면 보호기 애니메이션",
     "screensaverAnimationBounce": "DVD 바운스",
     "screensaverAnimationBounceSubtitle": "벽에 부딪힐 때마다 색상이 바뀌는 클래식 DVD 로고 바운스",

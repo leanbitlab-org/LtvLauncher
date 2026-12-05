@@ -180,6 +180,7 @@
     "notificationsAllowed": "Сповіщення дозволено",
     "notificationsBlocked": "Сповіщення заблоковано",
     "dpadDismissHint": "Вліво: Закрити • OK: Параметри",
+    "dpadOptionsHint": "OK: Параметри",
     "screensaverAnimation": "Анімація заставки",
     "screensaverAnimationBounce": "Відскік DVD",
     "screensaverAnimationBounceSubtitle": "Класичний відскік логотипу DVD зі зміною кольору біля меж",

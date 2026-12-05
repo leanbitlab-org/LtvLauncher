@@ -1041,6 +1041,12 @@ abstract class AppLocalizations {
   /// **'Left: Dismiss • OK: Options'**
   String get dpadDismissHint;
 
+  /// No description provided for @dpadOptionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'OK: Options'**
+  String get dpadOptionsHint;
+
   /// No description provided for @autoAddNewApps.
   ///
   /// In en, this message translates to:

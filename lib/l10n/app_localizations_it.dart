@@ -476,6 +476,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dpadDismissHint => 'Sinistra: Ignora • OK: Opzioni';
 
   @override
+  String get dpadOptionsHint => 'OK: Opzioni';
+
+  @override
   String get autoAddNewApps => 'Aggiungi le nuove app installate al launcher';
 
   @override

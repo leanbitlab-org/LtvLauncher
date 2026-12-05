@@ -187,6 +187,7 @@
     "notificationsAllowed": "התראות מורשות",
     "notificationsBlocked": "התראות חסומות",
     "dpadDismissHint": "שמאל: התעלמות • אישור: אפשרויות",
+    "dpadOptionsHint": "אישור: אפשרויות",
     "autoAddNewApps": "הוספת אפליקציות חדשות שהותקנו למסך הבית",
     "whatsNew": "מה חדש",
     "supportUs": "תמכו בנו",

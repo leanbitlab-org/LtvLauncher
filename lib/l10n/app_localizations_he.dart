@@ -476,6 +476,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dpadDismissHint => 'שמאל: התעלמות • אישור: אפשרויות';
 
   @override
+  String get dpadOptionsHint => 'אישור: אפשרויות';
+
+  @override
   String get autoAddNewApps => 'הוספת אפליקציות חדשות שהותקנו למסך הבית';
 
   @override

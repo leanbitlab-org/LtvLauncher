@@ -180,6 +180,7 @@
     "notificationsAllowed": "通知を許可",
     "notificationsBlocked": "通知をブロック",
     "dpadDismissHint": "左: 非表示 • OK: オプション",
+    "dpadOptionsHint": "OK: オプション",
     "screensaverAnimation": "スクリーンセーバーのアニメーション",
     "screensaverAnimationBounce": "DVDバウンス",
     "screensaverAnimationBounceSubtitle": "壁に当たると色が変わるクラシックなDVDロゴバウンス",
