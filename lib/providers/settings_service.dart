@@ -215,7 +215,7 @@ class SettingsService extends ChangeNotifier {
 
   Color get accentColor {
     final hex = accentColorHex;
-    final int value = int.tryParse("0xFF$hex") ?? 0xFF7C4DFF;
+    final int value = int.tryParse("0xFF$hex") ?? 0xFFFFFFFF;
     return Color(value);
   }
 
@@ -242,7 +242,7 @@ class SettingsService extends ChangeNotifier {
     _dataUsagePeriod = _sharedPreferences.getString(_dataUsagePeriodKey) ?? DATA_USAGE_DAILY;
     _showDataWidgetInStatusBar = _sharedPreferences.getBool(_showDataWidgetInStatusBarKey) ?? false;
     _showNetworkIndicatorInStatusBar = _sharedPreferences.getBool(_showNetworkIndicatorInStatusBarKey) ?? true;
-    _accentColorHex = _sharedPreferences.getString(_accentColorKey) ?? ACCENT_COLOR_PURPLE;
+    _accentColorHex = _sharedPreferences.getString(_accentColorKey) ?? ACCENT_COLOR_WHITE;
     _screensaverClockStyle = _sharedPreferences.getString(_screensaverClockStyleKey) ?? "minimal";
     _screensaverAnimationStyle = _sharedPreferences.getString(_screensaverAnimationStyleKey) ?? SCREENSAVER_ANIMATION_BOUNCE;
     _timeBasedWallpaperEnabled = _sharedPreferences.getBool(_timeBasedWallpaperEnabledKey) ?? false;

@@ -61,7 +61,7 @@ class GradientPanelPage extends StatelessWidget {
                     clipBehavior: Clip.antiAlias,
                     shape: _cardBorder(Focus.of(context).hasFocus),
                     child: InkWell(
-                      autofocus: fLauncherGradient == FLauncherGradients.greatWhale,
+                      autofocus: fLauncherGradient.uuid == context.read<WallpaperService>().gradient.uuid,
                       onTap: () => context.read<WallpaperService>().setGradient(fLauncherGradient),
                       child: Container(decoration: BoxDecoration(gradient: fLauncherGradient.gradient)),
                     ),

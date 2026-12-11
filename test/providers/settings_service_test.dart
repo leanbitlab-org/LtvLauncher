@@ -234,11 +234,17 @@ void main() async {
   });
 
   group("accentColor safety", () {
+    test("a fresh install defaults to the white accent", () async {
+      final service = SettingsService(await SharedPreferences.getInstance());
+      expect(service.accentColorHex, ACCENT_COLOR_WHITE);
+      expect(service.accentColor, const Color(0xFFFFFFFF));
+    });
+
     test("returns fallback color if accentColorHex is malformed", () async {
       final sp = await SharedPreferences.getInstance();
       await sp.setString("accent_color", "INVALID_HEX");
       final service = SettingsService(sp);
-      expect(service.accentColor, const Color(0xFF7C4DFF));
+      expect(service.accentColor, const Color(0xFFFFFFFF));
     });
   });
 
