@@ -38,6 +38,7 @@ void main() {
 
   testWidgets("Selecting a gradient calls WallpaperService", (tester) async {
     final wallpaperService = MockWallpaperService();
+    when(wallpaperService.gradient).thenReturn(FLauncherGradients.greatWhale);
 
     await _pumpWidgetWithProviders(tester, wallpaperService);
 
@@ -45,6 +46,18 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     verify(wallpaperService.setGradient(FLauncherGradients.greatWhale));
+  });
+
+  testWidgets("The picker opens on the default Pitch Black wallpaper", (tester) async {
+    final wallpaperService = MockWallpaperService();
+    when(wallpaperService.gradient).thenReturn(FLauncherGradients.pitchBlack);
+
+    await _pumpWidgetWithProviders(tester, wallpaperService);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+
+    verify(wallpaperService.setGradient(FLauncherGradients.pitchBlack));
+    verifyNever(wallpaperService.setGradient(FLauncherGradients.greatWhale));
   });
 }
 

@@ -171,7 +171,7 @@ class _AppCardState extends State<AppCard> with TickerProviderStateMixin {
     final bool showAppNames = context.select<SettingsService, bool>((s) => s.showAppNamesBelowIcons);
     final String themes = context.select<SettingsService, String>((s) => s.themes);
     final String accentColorHex = context.select<SettingsService, String>((s) => s.accentColorHex);
-    final Color accentColor = Color(int.tryParse('0xFF$accentColorHex') ?? 0xFF7C4DFF);
+    final Color accentColor = Color(int.tryParse('0xFF$accentColorHex') ?? 0xFFFFFFFF);
     final bool hideHighlightOutlineOnHomescreen = context.select<SettingsService, bool>((s) => s.hideHighlightOutlineOnHomescreen);
     final bool appSelectorTransitionAnimationEnabled = context.select<SettingsService, bool>((s) => s.appSelectorTransitionAnimationEnabled);
 

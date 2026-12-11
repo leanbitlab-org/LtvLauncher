@@ -297,7 +297,7 @@ class _WatchNextCardState extends State<WatchNextCard> with TickerProviderStateM
     final bool showPercentage = context.select<SettingsService, bool>((s) => s.continueWatchingShowPercentage);
     final bool showDescription = context.select<SettingsService, bool>((s) => s.continueWatchingShowDescription);
 
-    final Color accentColor = Color(int.tryParse('0xFF$accentColorHex') ?? 0xFF7C4DFF);
+    final Color accentColor = Color(int.tryParse('0xFF$accentColorHex') ?? 0xFFFFFFFF);
     double cardWidth;
     double cardHeight;
     final int? customHeight = int.tryParse(cardSize);
