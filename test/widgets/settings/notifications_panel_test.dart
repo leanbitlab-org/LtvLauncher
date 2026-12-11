@@ -116,4 +116,23 @@ void main() {
 
     expect(focusedRow(tester), 'row0');
   });
+
+  testWidgets('options dialog of a persistent notification focuses its only button',
+      (tester) async {
+    await pumpPanel(tester, [false]);
+    await press(tester, LogicalKeyboardKey.enter);
+
+    final block = find.textContaining('(app0)');
+    expect(block, findsOneWidget);
+    expect(Focus.of(tester.element(block)).hasPrimaryFocus, isTrue);
+  });
+
+  testWidgets('options dialog of a clearable notification focuses Dismiss, not Block',
+      (tester) async {
+    await pumpPanel(tester, [true]);
+    await press(tester, LogicalKeyboardKey.enter);
+
+    expect(Focus.of(tester.element(find.text('Dismiss'))).hasPrimaryFocus, isTrue);
+    expect(Focus.of(tester.element(find.textContaining('(app0)'))).hasPrimaryFocus, isFalse);
+  });
 }

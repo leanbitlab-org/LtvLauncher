@@ -83,8 +83,8 @@ void main() {
           .thenAnswer((_) async => true);
       when(mockChannel.getActiveNotifications())
           .thenAnswer((_) async => [
-                {'packageName': 'com.android.settings', 'count': 2},
-                {'packageName': 'com.leanbitlab.ltvL', 'count': 5},
+                for (var i = 0; i < 2; i++) {'packageName': 'com.android.settings', 'key': 's\$i', 'title': 'T', 'text': 'x', 'isClearable': true},
+                for (var i = 0; i < 5; i++) {'packageName': 'com.leanbitlab.ltvL', 'key': 'l\$i', 'title': 'T', 'text': 'x', 'isClearable': true},
               ]);
 
       notificationsService = NotificationsService(mockChannel);
@@ -144,7 +144,7 @@ void main() {
 
       // Push stream event
       streamController.add([
-        {'packageName': 'com.android.settings', 'count': 1},
+        {'packageName': 'com.android.settings', 'key': 's0', 'title': 'T', 'text': 'x', 'isClearable': true},
       ]);
       await Future.delayed(Duration.zero);
 
@@ -157,7 +157,7 @@ void main() {
           .thenAnswer((_) async => true);
       when(mockChannel.getActiveNotifications())
           .thenAnswer((_) async => [
-                {'packageName': 'com.android.settings', 'count': 1},
+                {'packageName': 'com.android.settings', 'key': 's0', 'title': 'T', 'text': 'x', 'isClearable': true},
               ]);
 
       notificationsService = NotificationsService(mockChannel);
@@ -172,7 +172,7 @@ void main() {
 
       // Push same stream event
       streamController.add([
-        {'packageName': 'com.android.settings', 'count': 1},
+        {'packageName': 'com.android.settings', 'key': 's0', 'title': 'T', 'text': 'x', 'isClearable': true},
       ]);
       await Future.delayed(Duration.zero);
 

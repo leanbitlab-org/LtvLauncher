@@ -205,9 +205,9 @@ public class MainActivity extends FlutterActivity {
                 case "getActiveNotifications" -> replyAsync(result, this::getActiveNotifications);
                 case "dismissNotification" -> {
                     String key = call.argument("key");
-                    result.success(dismissNotification(key));
+                    replyAsync(result, () -> dismissNotification(key));
                 }
-                case "dismissAllNotifications" -> result.success(dismissAllNotifications());
+                case "dismissAllNotifications" -> replyAsync(result, this::dismissAllNotifications);
                 case "checkOverlayPermission" -> result.success(checkOverlayPermission());
                 case "requestOverlayPermission" -> result.success(requestOverlayPermission());
                 case "checkAccessibilityPermission" -> replyAsync(result, this::isAccessibilityServiceEnabled);
