@@ -127,33 +127,19 @@ class NotificationsService extends ChangeNotifier with WidgetsBindingObserver {
 
     for (final item in _rawList) {
       final String? pkg = item['packageName'] as String?;
-      final int? count = item['count'] as int?;
       if (pkg == null) continue;
 
       if (_blockedPackages.contains(pkg)) {
         continue;
       }
 
-      if (count != null) {
-        newCounts[pkg] = count;
-        for (int i = 0; i < count; i++) {
-          newNotifications.add(NotificationItem(
-            key: '${pkg}_$i',
-            packageName: pkg,
-            title: 'Notification',
-            text: 'Content',
-            isClearable: true,
-          ));
-        }
-      } else {
-        final notification = NotificationItem.fromMap(item);
-        if (_hidePersistentNotifications && !notification.isClearable) {
-          continue;
-        }
-        newNotifications.add(notification);
-        if (notification.isClearable) {
-          newCounts[pkg] = (newCounts[pkg] ?? 0) + 1;
-        }
+      final notification = NotificationItem.fromMap(item);
+      if (_hidePersistentNotifications && !notification.isClearable) {
+        continue;
+      }
+      newNotifications.add(notification);
+      if (notification.isClearable) {
+        newCounts[pkg] = (newCounts[pkg] ?? 0) + 1;
       }
     }
 

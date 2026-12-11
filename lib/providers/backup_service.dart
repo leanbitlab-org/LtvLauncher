@@ -5,6 +5,7 @@ import 'package:flauncher/database.dart';
 import 'package:flauncher/models/app.dart';
 import 'package:flauncher/models/category.dart';
 import 'package:flauncher/providers/settings_service.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -215,7 +216,10 @@ class BackupService {
         final publicFile = File(path.join(downloadDir.path, filename));
         await publicFile.writeAsString(jsonStr);
       }
-    } catch (_) {}
+    } catch (e) {
+      // The backup itself is saved: the copy is a convenience, so a failure is logged, not thrown.
+      debugPrint('Backup copy to the public Download folder failed: $e');
+    }
 
     return file.path;
   }

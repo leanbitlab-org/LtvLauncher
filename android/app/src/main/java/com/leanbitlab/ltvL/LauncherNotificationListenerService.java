@@ -39,10 +39,21 @@ public class LauncherNotificationListenerService extends NotificationListenerSer
         return instance;
     }
 
+    // Reading or cancelling notifications only works once Android reports the service as connected,
+    // so the instance is published here and not in onCreate. Listeners refresh once it is usable.
     @Override
-    public void onCreate() {
-        super.onCreate();
+    public void onListenerConnected() {
+        super.onListenerConnected();
         instance = this;
+        notifyListeners();
+    }
+
+    @Override
+    public void onListenerDisconnected() {
+        super.onListenerDisconnected();
+        if (instance == this) {
+            instance = null;
+        }
         notifyListeners();
     }
 
