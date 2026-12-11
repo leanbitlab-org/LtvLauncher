@@ -362,6 +362,7 @@ class NotificationsPanel extends StatelessWidget {
                 },
               ),
             FocusableSettingsTile(
+              autofocus: app == null && !notification.isClearable,
               leading: const Icon(Icons.block, color: Colors.redAccent),
               title: Text(
                 "${localizations.blockAppNotifications} ($appName)",

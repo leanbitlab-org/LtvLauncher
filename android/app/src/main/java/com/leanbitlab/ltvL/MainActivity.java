@@ -1158,6 +1158,11 @@ public class MainActivity extends FlutterActivity {
                         if (titleChar != null) title = titleChar.toString();
                         if (textChar != null) text = textChar.toString();
                     }
+                    // Empty group summaries are auto-grouping stubs: cancelling one removes the whole group.
+                    if (notification != null && (notification.flags & android.app.Notification.FLAG_GROUP_SUMMARY) != 0
+                            && title.trim().isEmpty() && text.trim().isEmpty()) {
+                        continue;
+                    }
                     map.put("title", title);
                     map.put("text", text);
                     map.put("isClearable", sbn.isClearable());
