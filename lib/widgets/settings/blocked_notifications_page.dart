@@ -203,6 +203,7 @@ class BlockedNotificationsPage extends StatelessWidget {
                     final isBlocked = blockedPackages.contains(app.packageName);
 
                     return RoundedSwitchListTile(
+                      key: ValueKey(app.packageName), // keeps focus on this switch when the blocked section above grows or shrinks
                       autofocus: blockedPackages.isEmpty && index == 0,
                       value: !isBlocked,
                       onChanged: (allowed) {

@@ -337,5 +337,21 @@ void main() {
       expect(notificationsService.blockedPackages, isEmpty);
       expect(notificationsService.notifications.length, 3);
     });
+
+    test('blocking an app with no notifications still notifies listeners', () async {
+      notificationsService = NotificationsService(mockChannel);
+      while (!notificationsService.initialized) {
+        await Future.delayed(Duration.zero);
+      }
+      var notified = 0;
+      notificationsService.addListener(() => notified++);
+
+      await notificationsService.blockPackage('com.quiet.app');
+      expect(notified, 1);
+      await notificationsService.unblockPackage('com.quiet.app');
+      expect(notified, 2);
+      await notificationsService.setHidePersistentNotifications(true);
+      expect(notified, 3);
+    });
   });
 }

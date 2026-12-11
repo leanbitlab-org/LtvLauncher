@@ -197,6 +197,7 @@ class NotificationsService extends ChangeNotifier with WidgetsBindingObserver {
     _hidePersistentNotifications = hide;
     await _prefs?.setBool('hide_persistent_notifications', hide);
     _processNotifications();
+    notifyListeners();
   }
 
   Future<void> toggleBlockPackage(String packageName) async {
@@ -207,6 +208,7 @@ class NotificationsService extends ChangeNotifier with WidgetsBindingObserver {
     }
     await _prefs?.setStringList('blocked_notification_packages', _blockedPackages.toList());
     _processNotifications();
+    notifyListeners();
   }
 
   Future<void> blockPackage(String packageName) async {
@@ -214,6 +216,7 @@ class NotificationsService extends ChangeNotifier with WidgetsBindingObserver {
       _blockedPackages.add(packageName);
       await _prefs?.setStringList('blocked_notification_packages', _blockedPackages.toList());
       _processNotifications();
+      notifyListeners(); // screens show these values even when no notification changed
     }
   }
 
@@ -222,6 +225,7 @@ class NotificationsService extends ChangeNotifier with WidgetsBindingObserver {
       _blockedPackages.remove(packageName);
       await _prefs?.setStringList('blocked_notification_packages', _blockedPackages.toList());
       _processNotifications();
+      notifyListeners(); // screens show these values even when no notification changed
     }
   }
 
@@ -230,6 +234,7 @@ class NotificationsService extends ChangeNotifier with WidgetsBindingObserver {
       _blockedPackages.clear();
       await _prefs?.setStringList('blocked_notification_packages', []);
       _processNotifications();
+      notifyListeners(); // screens show these values even when no notification changed
     }
   }
 
