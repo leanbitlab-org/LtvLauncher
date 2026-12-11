@@ -109,7 +109,9 @@ class BlockedNotificationsPage extends StatelessWidget {
                       ),
                     )
                   else ...[
-                    ...blockedApps.map((app) => FocusableSettingsTile(
+                    for (final (i, app) in blockedApps.indexed)
+                      FocusableSettingsTile(
+                          autofocus: i == 0,
                           leading: FutureBuilder<dynamic>(
                             future: appsService.getAppIcon(app.packageName),
                             builder: (context, snapshot) {
@@ -133,37 +135,17 @@ class BlockedNotificationsPage extends StatelessWidget {
                               Text(app.name, style: theme.textTheme.bodyMedium),
                               const SizedBox(height: 2),
                               Text(
-                                localizations.notificationsBlocked,
+                                localizations.unblockAppNotifications,
                                 style: theme.textTheme.bodySmall?.copyWith(color: Colors.redAccent),
                               ),
                             ],
                           ),
-                          trailing: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: Colors.red.withOpacity(0.15),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: Colors.redAccent.withOpacity(0.5)),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(Icons.lock_open, size: 14, color: Colors.redAccent),
-                                const SizedBox(width: 4),
-                                Text(
-                                  localizations.unblockAppNotifications,
-                                  style: const TextStyle(
-                                    color: Colors.redAccent,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                          trailing: const Icon(Icons.lock_open, size: 18, color: Colors.redAccent),
                           onPressed: () => notificationsService.unblockPackage(app.packageName),
-                        )),
-                    ...unknownBlockedPkg.map((pkg) => FocusableSettingsTile(
+                        ),
+                    for (final (i, pkg) in unknownBlockedPkg.indexed)
+                      FocusableSettingsTile(
+                          autofocus: blockedApps.isEmpty && i == 0,
                           leading: const Icon(Icons.android, size: 32),
                           title: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -172,36 +154,14 @@ class BlockedNotificationsPage extends StatelessWidget {
                               Text(pkg, style: theme.textTheme.bodyMedium),
                               const SizedBox(height: 2),
                               Text(
-                                localizations.notificationsBlocked,
+                                localizations.unblockAppNotifications,
                                 style: theme.textTheme.bodySmall?.copyWith(color: Colors.redAccent),
                               ),
                             ],
                           ),
-                          trailing: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: Colors.red.withOpacity(0.15),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: Colors.redAccent.withOpacity(0.5)),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(Icons.lock_open, size: 14, color: Colors.redAccent),
-                                const SizedBox(width: 4),
-                                Text(
-                                  localizations.unblockAppNotifications,
-                                  style: const TextStyle(
-                                    color: Colors.redAccent,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                          trailing: const Icon(Icons.lock_open, size: 18, color: Colors.redAccent),
                           onPressed: () => notificationsService.unblockPackage(pkg),
-                        )),
+                        ),
                     FocusableSettingsTile(
                       leading: const Icon(Icons.clear_all, color: Colors.orange),
                       title: Text(
@@ -238,10 +198,13 @@ class BlockedNotificationsPage extends StatelessWidget {
                       ],
                     ),
                   ),
-                  ...allApps.map((app) {
+                  ...allApps.indexed.map((entry) {
+                    final (index, app) = entry;
                     final isBlocked = blockedPackages.contains(app.packageName);
 
                     return RoundedSwitchListTile(
+                      key: ValueKey(app.packageName), // keeps focus on this switch when the blocked section above grows or shrinks
+                      autofocus: blockedPackages.isEmpty && index == 0,
                       value: !isBlocked,
                       onChanged: (allowed) {
                         if (allowed) {
