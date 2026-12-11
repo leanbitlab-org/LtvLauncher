@@ -1,0 +1,5 @@
+- Fixed Left on a notification group dismissing the whole group.
+- Fixed the options dialog of persistent notifications not having initial focus.
+- Improved the Blocked Apps page: first tile focused, names no longer wrap, focus stays on the toggled switch.
+- Blocking, unblocking and hiding persistent notifications now refresh the screen immediately.
+- Updated Ukrainian translation.
