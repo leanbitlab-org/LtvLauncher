@@ -489,4 +489,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get gotIt => '확인';
+
+  @override
+  String get chineseTraditional => '중국어(번체)';
 }
