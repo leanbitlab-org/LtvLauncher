@@ -98,3 +98,16 @@ jobs:
           prerelease: ${{ contains(github.event.inputs.tag_name || github.ref_name, '-') }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Stable releases only (v* tags without a "-"). Posts the release to the Telegram channel; needs the secrets
+      # TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID. The script lives in LeanBitLab/LeanType (docs/scripts/telegram_post.py).
+      # A failure here must not fail the release.
+      - name: Post to Telegram
+        if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/LeanBitLab/LeanType/main/docs/scripts/telegram_post.py -o "$RUNNER_TEMP/telegram_post.py"
+          python3 "$RUNNER_TEMP/telegram_post.py" --app LtvLauncher --repo leanbitlab-org/LtvLauncher --version "${GITHUB_REF_NAME#v}" --notes release_notes.md
