@@ -489,4 +489,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get gotIt => 'Понятно';
+
+  @override
+  String get chineseTraditional => 'Китайский (традиционный)';
 }

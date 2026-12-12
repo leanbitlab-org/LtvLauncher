@@ -489,4 +489,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get gotIt => 'Entendi';
+
+  @override
+  String get chineseTraditional => 'Chinês (tradicional)';
 }
