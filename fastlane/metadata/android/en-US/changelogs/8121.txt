@@ -1,0 +1,6 @@
+Changed: white is the default accent color; if you never picked one, it switches from purple to white.
+Changed: the wallpaper picker opens on the current wallpaper.
+Fixed: pressing Home during a screensaver wakes it and shows the launcher.
+Fixed: the notification list refreshes once the listener connects.
+Fixed: dismissing a notification no longer freezes the UI.
+Fixed: removed a misleading line on the Blocked Apps page.
