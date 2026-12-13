@@ -180,22 +180,12 @@ class BlockedNotificationsPage extends StatelessWidget {
                   // --- SECTION 2: ALL APPLICATIONS ---
                   Padding(
                     padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          localizations.applications,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            color: theme.colorScheme.primary,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          localizations.noBlockedAppsDesc,
-                          style: theme.textTheme.bodySmall?.copyWith(color: Colors.white54),
-                        ),
-                      ],
+                    child: Text(
+                      localizations.applications,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: theme.colorScheme.primary,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                   ...allApps.indexed.map((entry) {
