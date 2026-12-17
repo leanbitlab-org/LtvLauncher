@@ -492,4 +492,7 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get chineseTraditional => 'Kitajščina (tradicionalna)';
+
+  @override
+  String get clockSize => 'Velikost ure';
 }

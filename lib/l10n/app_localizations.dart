@@ -1077,6 +1077,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Chinese (Traditional)'**
   String get chineseTraditional;
+
+  /// No description provided for @clockSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Clock size'**
+  String get clockSize;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

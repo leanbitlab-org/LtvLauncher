@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flauncher/widgets/focus_aware_app_bar.dart';
 import 'package:flauncher/providers/settings_service.dart';
+import 'package:flauncher/widgets/date_time_widget.dart';
 import 'package:flauncher/providers/tv_inputs_service.dart';
 import 'package:flauncher/providers/notifications_service.dart';
 import 'package:provider/provider.dart';
@@ -46,10 +47,10 @@ void main() {
     when(mockWeatherService.weatherData).thenReturn(null);
   });
 
-  Widget createWidgetUnderTest() {
+  Widget createWidgetUnderTest({int clockSize = 18}) {
     return MaterialApp(
       home: Scaffold(
-        appBar: FocusAwareAppBar(),
+        appBar: FocusAwareAppBar(clockSize: clockSize),
         body: Container(),
       ),
     );
@@ -72,6 +73,37 @@ void main() {
     expect(find.byKey(const Key('statusbar_date')), findsOneWidget);
     expect(find.byKey(const Key('statusbar_clock')), findsOneWidget);
   });
+
+  for (final size in [18, 32, 64, 128]) {
+    testWidgets('clock size $size: bar ${size + 18}, left icon stays 36, no overflow at 960dp', (tester) async {
+      tester.view.physicalSize = const Size(960, 540);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      when(mockTvInputsService.hasInputs).thenReturn(true);
+      when(mockNotificationsService.hasPermission).thenReturn(true);
+      when(mockSettingsService.dateFormat).thenReturn('E, dd.MM.y');
+
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<SettingsService>.value(value: mockSettingsService),
+            ChangeNotifierProvider<TvInputsService>.value(value: mockTvInputsService),
+            ChangeNotifierProvider<NotificationsService>.value(value: mockNotificationsService),
+            ChangeNotifierProvider<WeatherService>.value(value: mockWeatherService),
+          ],
+          child: createWidgetUnderTest(clockSize: size),
+        ),
+      );
+
+      expect(tester.getSize(find.byType(AppBar)).height, size + 18.0);
+      final settingsButton = tester.getSize(find.ancestor(of: find.byIcon(Icons.settings_outlined), matching: find.byType(Container)).first);
+      expect(settingsButton.height, lessThanOrEqualTo(36));
+      final clock = tester.widget<DateTimeWidget>(find.byKey(const Key('statusbar_clock')));
+      expect(clock.textStyle?.fontSize, size.toDouble());
+      expect(tester.getRect(find.byKey(const Key('statusbar_clock'))).right, lessThanOrEqualTo(960));
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('FocusAwareAppBar auto-hide logic', (WidgetTester tester) async {
     when(mockSettingsService.autoHideAppBarEnabled).thenReturn(true);

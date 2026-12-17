@@ -636,6 +636,7 @@ SettingsService mkSettingsService() {
   when(settingsService.showDataWidgetInStatusBar).thenReturn(true);
   when(settingsService.showDateInStatusBar).thenReturn(true);
   when(settingsService.showTimeInStatusBar).thenReturn(true);
+  when(settingsService.statusBarClockSize).thenReturn(18);
   when(settingsService.accentColorHex).thenReturn('00ff00');
   when(settingsService.showAppNamesBelowIcons).thenReturn(true);
   when(settingsService.themes).thenReturn('classic');

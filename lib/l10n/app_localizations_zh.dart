@@ -492,6 +492,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get chineseTraditional => '繁体中文';
+
+  @override
+  String get clockSize => '时钟大小';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -984,4 +987,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get chineseTraditional => '繁體中文';
+
+  @override
+  String get clockSize => '時鐘大小';
 }

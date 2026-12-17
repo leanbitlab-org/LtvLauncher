@@ -76,7 +76,7 @@ class _FLauncherState extends State<FLauncher> {
             ),
             child: Scaffold(
               backgroundColor: Colors.transparent,
-              appBar: FocusAwareAppBar(key: _appBarKey),
+              appBar: FocusAwareAppBar(key: _appBarKey, clockSize: context.select<SettingsService, int>((s) => s.statusBarClockSize)),
               body: Padding(
                 padding: EdgeInsets.zero,
                 child: Consumer<AppsService>(

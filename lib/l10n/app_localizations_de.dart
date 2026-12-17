@@ -492,4 +492,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get chineseTraditional => 'Chinesisch (Traditionell)';
+
+  @override
+  String get clockSize => 'Uhrgröße';
 }

@@ -492,4 +492,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get chineseTraditional => 'Китайська (традиційна)';
+
+  @override
+  String get clockSize => 'Розмір годинника';
 }
