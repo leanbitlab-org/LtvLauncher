@@ -121,10 +121,14 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar>
                               _FocusableIconButton(
                                 icon: Icons.tv_outlined,
                                 focusNode: _inputsFocusNode,
-                                onPressed: () => showDialog(
-                                  context: context,
-                                  builder: (_) => const InputsPanel(),
-                                ),
+                                onPressed: () {
+                                  // Pick up inputs hidden or renamed in Android Settings since launch.
+                                  tvInputsService.refreshInputs();
+                                  showDialog(
+                                    context: context,
+                                    builder: (_) => const InputsPanel(),
+                                  );
+                                },
                               ),
                             ],
                           );
