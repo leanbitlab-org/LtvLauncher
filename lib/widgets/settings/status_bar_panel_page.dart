@@ -19,6 +19,7 @@
 import 'package:flauncher/providers/weather_service.dart';
 import 'package:flauncher/widgets/rounded_switch_list_tile.dart';
 import 'package:flauncher/widgets/settings/focusable_settings_tile.dart';
+import 'package:flauncher/widgets/settings/clock_size_page.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flauncher/l10n/app_localizations.dart';
@@ -91,6 +92,21 @@ class StatusBarPanelPage extends StatelessWidget {
                     onChanged: (value) => settingsService.setAutoHideNotificationsWidget(value),
                     title: Text(localizations.autoHideNotificationBell),
                     secondary: Icon(Icons.notifications_paused_outlined),
+                  ),
+                if (settingsService.showDateInStatusBar || settingsService.showTimeInStatusBar)
+                  FocusableSettingsTile(
+                    leading: const Icon(Icons.format_size),
+                    title: Text(localizations.clockSize),
+                    // Same width as the Switch in RoundedSwitchListTile (60dp), so the number sits on the toggles' axis.
+                    trailing: SizedBox(
+                      width: 60,
+                      child: Text(
+                        "${settingsService.statusBarClockSize}",
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                    ),
+                    onPressed: () => Navigator.of(context).pushNamed(ClockSizePage.routeName),
                   ),
                 Divider(),
                 RoundedSwitchListTile(

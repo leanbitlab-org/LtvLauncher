@@ -37,6 +37,7 @@ const _hideHighlightOutlineOnHomescreenKey = "hide_highlight_outline_on_homescre
 const _appSelectorTransitionAnimationEnabledKey = "app_selector_transition_animation_enabled";
 const _showDateInStatusBarKey = "show_date_in_status_bar";
 const _showTimeInStatusBarKey = "show_time_in_status_bar";
+const _statusBarClockSizeKey = "status_bar_clock_size";
 const _timeFormatKey = "time_format";
 const _dataUsagePeriodKey = "wifi_usage_period";
 const _showDataWidgetInStatusBarKey = "show_wifi_widget_in_status_bar";
@@ -96,6 +97,9 @@ const String SCREENSAVER_ANIMATION_FADE = "fade";
 const String SCREENSAVER_ANIMATION_SCATTER = "scatter";
 
 class SettingsService extends ChangeNotifier {
+  static const int minClockSize = 18;
+  static const int maxClockSize = 128;
+  static const List<int> clockSizePresets = [18, 24, 32, 40, 48, 56, 64, 128];
   static final defaultDateFormat = "EEEE d";
   static final defaultTimeFormat = "H:mm";
   final SharedPreferences _sharedPreferences;
@@ -111,6 +115,7 @@ class SettingsService extends ChangeNotifier {
   late bool _appSelectorTransitionAnimationEnabled;
   late bool _showDateInStatusBar;
   late bool _showTimeInStatusBar;
+  late int _statusBarClockSize;
   late String? _gradientUuid;
   late String _backButtonAction;
   late String _dateFormat;
@@ -164,6 +169,8 @@ class SettingsService extends ChangeNotifier {
   bool get showDateInStatusBar => _showDateInStatusBar;
 
   bool get showTimeInStatusBar => _showTimeInStatusBar;
+  /// Status bar clock font size in sp, within [minClockSize, maxClockSize].
+  int get statusBarClockSize => _statusBarClockSize;
 
   String? get gradientUuid => _gradientUuid;
 
@@ -241,6 +248,8 @@ class SettingsService extends ChangeNotifier {
     _appSelectorTransitionAnimationEnabled = _sharedPreferences.getBool(_appSelectorTransitionAnimationEnabledKey) ?? true;
     _showDateInStatusBar = _sharedPreferences.getBool(_showDateInStatusBarKey) ?? true;
     _showTimeInStatusBar = _sharedPreferences.getBool(_showTimeInStatusBarKey) ?? true;
+    // Clamp: an imported backup can hold any int.
+    _statusBarClockSize = (_sharedPreferences.getInt(_statusBarClockSizeKey) ?? minClockSize).clamp(minClockSize, maxClockSize);
     _gradientUuid = _sharedPreferences.getString(_gradientUuidKey);
     _backButtonAction = _sharedPreferences.getString(_backButtonActionKey) ?? BACK_BUTTON_ACTION_NOTHING;
     _dateFormat = _sharedPreferences.getString(_dateFormatKey) ?? defaultDateFormat;
@@ -288,6 +297,7 @@ class SettingsService extends ChangeNotifier {
       _appSelectorTransitionAnimationEnabledKey: _appSelectorTransitionAnimationEnabled,
       _showDateInStatusBarKey: _showDateInStatusBar,
       _showTimeInStatusBarKey: _showTimeInStatusBar,
+      _statusBarClockSizeKey: _statusBarClockSize,
       if (_gradientUuid != null) _gradientUuidKey: _gradientUuid,
       _backButtonActionKey: _backButtonAction,
       _dateFormatKey: _dateFormat,
@@ -457,6 +467,13 @@ class SettingsService extends ChangeNotifier {
   Future<void> setShowTimeInStatusBar(bool show) async {
     await _sharedPreferences.setBool(_showTimeInStatusBarKey, show);
     _showTimeInStatusBar = show;
+    notifyListeners();
+  }
+
+  Future<void> setStatusBarClockSize(int size) async {
+    final clamped = size.clamp(minClockSize, maxClockSize);
+    await _sharedPreferences.setInt(_statusBarClockSizeKey, clamped);
+    _statusBarClockSize = clamped;
     notifyListeners();
   }
 

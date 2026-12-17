@@ -13,12 +13,16 @@ import 'date_time_widget.dart';
 import 'network_widget.dart';
 import 'weather_status_bar_widget.dart';
 
-/// Status bar height: just the 36dp icon button / pill (default toolbar is 56dp).
-const double _kStatusBarHeight = 36;
+/// The bar is the clock font size plus 18dp of pill padding, so the default 18sp stays at
+/// the 36dp icon button height (default toolbar is 56dp). The left icons keep their size.
+double _statusBarHeight(int clockSize) => clockSize + 18.0;
 
 class FocusAwareAppBar extends StatefulWidget implements PreferredSizeWidget
 {
-  const FocusAwareAppBar({Key? key}) : super(key: key);
+  /// Status bar clock font size in sp; drives the bar height.
+  final int clockSize;
+
+  const FocusAwareAppBar({Key? key, this.clockSize = 18}) : super(key: key);
 
   @override
   State<StatefulWidget> createState() {
@@ -26,7 +30,7 @@ class FocusAwareAppBar extends StatefulWidget implements PreferredSizeWidget
   }
 
   @override
-  Size get preferredSize => Size.fromHeight(_kStatusBarHeight);
+  Size get preferredSize => Size.fromHeight(_statusBarHeight(clockSize));
 }
 
 class FocusAwareAppBarState extends State<FocusAwareAppBar>
@@ -75,7 +79,7 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar>
             child: AnimatedContainer(
               curve: Curves.decelerate,
               duration: Duration(milliseconds: 150),
-              height: focused ? _kStatusBarHeight : 0,
+              height: focused ? _statusBarHeight(this.widget.clockSize) : 0,
               child: widget!
             ),
             onFocusChange: (hasFocus) {
@@ -94,7 +98,7 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar>
           // (sections indent 16 + 8 card margin + 8 tile inset = 32dp; the icon
           // button adds 4 padding + 2 border + 2 glyph inset, so start at 24).
           titleSpacing: 24,
-          toolbarHeight: _kStatusBarHeight,
+          toolbarHeight: _statusBarHeight(this.widget.clockSize),
           elevation: 0,
           scrolledUnderElevation: 0,
           backgroundColor: Colors.transparent,
@@ -245,11 +249,11 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar>
                     timeFormat: service.timeFormat),
                     builder: (context, dateTimeSettings, _) {
                       // Define standard text style
-                      const textStyle = TextStyle(
-                        fontSize: 18,
+                      final textStyle = TextStyle(
+                        fontSize: this.widget.clockSize.toDouble(),
                         fontWeight: FontWeight.w400,
                         color: Colors.white,
-                        shadows: [
+                        shadows: const [
                           Shadow(color: Colors.black54, offset: Offset(0, 2), blurRadius: 4)
                         ],
                       );
@@ -258,7 +262,12 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar>
                         return const SizedBox.shrink();
                       }
 
-                      return Container(
+                      // Large sizes shrink to fit (never overflow into the left icons).
+                      return ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.45),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
                         decoration: BoxDecoration(
                           color: Colors.black.withOpacity(0.3),
@@ -290,6 +299,8 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar>
                                 textStyle: textStyle.copyWith(fontWeight: FontWeight.bold),
                               ),
                           ],
+                        ),
+                        ),
                         ),
                       );
                     },

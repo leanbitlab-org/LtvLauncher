@@ -492,4 +492,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get chineseTraditional => 'Çince (Geleneksel)';
+
+  @override
+  String get clockSize => 'Saat boyutu';
 }

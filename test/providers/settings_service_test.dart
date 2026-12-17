@@ -186,6 +186,28 @@ void main() async {
     });
   });
 
+  group("statusBarClockSize", () {
+    test("defaults to 18, persists, and clamps to 18..128", () async {
+      final service = SettingsService(sharedPreferences);
+      expect(service.statusBarClockSize, 18);
+
+      await service.setStatusBarClockSize(40);
+      expect(SettingsService(sharedPreferences).statusBarClockSize, 40);
+
+      await service.setStatusBarClockSize(500);
+      expect(service.statusBarClockSize, 128);
+      await service.setStatusBarClockSize(-1);
+      expect(service.statusBarClockSize, 18);
+    });
+
+    test("an out-of-range stored value (imported backup) reads back clamped", () async {
+      await sharedPreferences.setInt("status_bar_clock_size", 7);
+      expect(SettingsService(sharedPreferences).statusBarClockSize, 18);
+      await sharedPreferences.setInt("status_bar_clock_size", 900);
+      expect(SettingsService(sharedPreferences).statusBarClockSize, 128);
+    });
+  });
+
   group("exportSettingsMap and importSettingsMap", () {
     test("exports complete settings map and restores across another instance", () async {
       final sp1 = await SharedPreferences.getInstance();
