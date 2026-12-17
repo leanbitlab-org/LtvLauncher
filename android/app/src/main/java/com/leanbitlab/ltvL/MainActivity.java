@@ -1034,10 +1034,12 @@ public class MainActivity extends FlutterActivity {
             if (manager != null) {
                 List<TvInputInfo> inputs = manager.getTvInputList();
                 for (TvInputInfo input : inputs) {
-                    if (input.isPassthroughInput()) {
+                    // Honour Settings > Inputs: skip hidden inputs and use the user's custom name.
+                    if (input.isPassthroughInput() && !input.isHidden(this)) {
                         Map<String, Object> map = new HashMap<>();
                         map.put("id", input.getId());
-                        CharSequence label = input.loadLabel(this);
+                        CharSequence label = input.loadCustomLabel(this);
+                        if (label == null || label.toString().trim().isEmpty()) label = input.loadLabel(this);
                         map.put("label", label != null ? label.toString() : input.getId());
                         map.put("type", input.getType());
                         result.add(map);
