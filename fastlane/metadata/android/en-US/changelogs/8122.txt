@@ -1,0 +1,4 @@
+Added: Traditional Chinese (zh-Hant) translation.
+Added: dd.MM.y date formats, with an optional weekday.
+Fixed: Input Sources now honours hidden and renamed inputs.
+Fixed: deleting the last section no longer moves its apps to Favorites.
