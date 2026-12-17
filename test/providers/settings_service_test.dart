@@ -169,6 +169,9 @@ void main() async {
       await settingsService.setAppLanguage("iw");
       expect(settingsService.appLanguage, "iw");
       expect(settingsService.appLocale, equals(const Locale("he")));
+
+      await settingsService.setAppLanguage("zh_Hant");
+      expect(settingsService.appLocale, equals(const Locale.fromSubtags(languageCode: "zh", scriptCode: "Hant")));
     });
 
     test("setAppLanguage notifies listeners", () async {

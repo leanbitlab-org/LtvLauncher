@@ -127,6 +127,18 @@ void main() {
       expect(resolved, equals(const Locale('en')));
     });
 
+    test('resolves Traditional Chinese by region or script, Simplified otherwise', () {
+      const hant = Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant');
+      final supported = AppLocalizations.supportedLocales;
+      for (final region in ['TW', 'HK', 'MO']) {
+        expect(resolveAppLocale([Locale('zh', region)], supported), hant);
+      }
+      expect(resolveAppLocale([const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant', countryCode: 'CN')], supported), hant);
+      expect(resolveAppLocale([const Locale('zh', 'CN')], supported), const Locale('zh'));
+      expect(resolveAppLocale([const Locale('zh')], supported), const Locale('zh'));
+      expect(resolveAppLocale([const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans', countryCode: 'TW')], supported), const Locale('zh'));
+    });
+
     test('defaults to English when preferredLocales list is null or empty', () {
       expect(resolveAppLocale(null, AppLocalizations.supportedLocales), equals(const Locale('en')));
       expect(resolveAppLocale([], AppLocalizations.supportedLocales), equals(const Locale('en')));
