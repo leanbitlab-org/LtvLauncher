@@ -290,4 +290,34 @@ void main() {
         .firstWhere((r) => r.appPackageName == 'com.example.custom_app');
     expect(row.categoryId, tvApps.id);
   });
+  test('deleteSection does not move apps into Favorites when it is the last section',
+      () async {
+    await database.persistApps([
+      const AppsCompanion(
+        packageName: Value('com.example.fav_check'),
+        name: Value('Fav Check'),
+        version: Value('1.0.0'),
+      ),
+    ]);
+    final app = App(
+        packageName: 'com.example.fav_check',
+        name: 'Fav Check',
+        version: '1.0.0',
+        hidden: false);
+    final tvApps =
+        appsService.categories.firstWhere((c) => c.name == 'TV Apps');
+    await appsService.addToCategory(app, tvApps, shouldNotifyListeners: false);
+
+    while (true) {
+      final i = appsService.launcherSections.indexWhere(
+          (s) => s is Category && s.name.toLowerCase() != 'favorites');
+      if (i == -1) break;
+      await appsService.deleteSection(i);
+    }
+
+    final favorites =
+        appsService.categories.firstWhere((c) => c.name == 'Favorites');
+    expect(favorites.applications, isEmpty);
+    expect(app.categoryOrders, isEmpty);
+  });
 }

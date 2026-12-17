@@ -585,14 +585,9 @@ class AppsService extends ChangeNotifier {
       for (var c in _categoriesById.values) {
         _categoriesByNameCache!.putIfAbsent(c.name.toLowerCase(), () => c);
       }
-      try {
-        _fallbackCategoryCache = _categoriesById.values.firstWhere(
-          (c) => c.name.toLowerCase() != 'favorites',
-          orElse: () => _categoriesById.values.first,
-        );
-      } catch (_) {
-        _fallbackCategoryCache = null;
-      }
+      // No fallback when only Favorites is left: apps must not be dumped there (#220).
+      _fallbackCategoryCache = _categoriesById.values
+          .firstWhereOrNull((c) => c.name.toLowerCase() != 'favorites');
     }
 
     final targetName = isSideloaded ? "non-tv apps" : "tv apps";
