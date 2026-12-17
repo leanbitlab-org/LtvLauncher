@@ -489,4 +489,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get gotIt => 'Anladım';
+
+  @override
+  String get chineseTraditional => 'Çince (Geleneksel)';
 }

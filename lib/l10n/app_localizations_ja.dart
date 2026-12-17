@@ -489,4 +489,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get gotIt => 'OK';
+
+  @override
+  String get chineseTraditional => '中国語（繁体字）';
 }

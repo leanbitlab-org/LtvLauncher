@@ -489,4 +489,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get gotIt => 'Compris';
+
+  @override
+  String get chineseTraditional => 'Chinois (traditionnel)';
 }

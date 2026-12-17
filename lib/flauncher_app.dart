@@ -162,10 +162,37 @@ class FLauncherApp extends StatelessWidget
   }
 }
 
+const _traditionalChineseRegions = {'TW', 'HK', 'MO'};
+
+/// Android reports Traditional Chinese as zh-TW / zh-HK / zh-MO without a
+/// script code, so derive it before matching.
+String? _preferredScript(Locale locale) {
+  if (locale.scriptCode != null) {
+    return locale.scriptCode;
+  }
+  if (locale.languageCode == 'zh' && _traditionalChineseRegions.contains(locale.countryCode)) {
+    return 'Hant';
+  }
+  return null;
+}
+
 Locale resolveAppLocale(List<Locale>? preferredLocales, Iterable<Locale> supportedLocales) {
   if (preferredLocales != null) {
     for (final locale in preferredLocales) {
       final code = locale.languageCode == 'iw' ? 'he' : locale.languageCode;
+      final script = _preferredScript(locale);
+      if (script != null) {
+        for (final supported in supportedLocales) {
+          if (supported.languageCode == code && supported.scriptCode == script) {
+            return supported;
+          }
+        }
+      }
+      for (final supported in supportedLocales) {
+        if (supported.languageCode == code && supported.scriptCode == null) {
+          return supported;
+        }
+      }
       for (final supported in supportedLocales) {
         if (supported.languageCode == code) {
           return supported;

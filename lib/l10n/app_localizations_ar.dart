@@ -489,4 +489,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get gotIt => 'حسنًا';
+
+  @override
+  String get chineseTraditional => 'الصينية (التقليدية)';
 }

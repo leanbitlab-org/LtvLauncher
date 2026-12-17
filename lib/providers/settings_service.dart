@@ -204,7 +204,13 @@ class SettingsService extends ChangeNotifier {
     if (_appLanguage.isEmpty) {
       return null;
     }
-    return _appLanguage == 'iw' ? const Locale('he') : Locale(_appLanguage);
+    if (_appLanguage == 'iw') {
+      return const Locale('he');
+    }
+    if (_appLanguage == 'zh_Hant') {
+      return const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant');
+    }
+    return Locale(_appLanguage);
   }
 
   String get accentColorHex => _accentColorHex;
