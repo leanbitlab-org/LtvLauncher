@@ -13,9 +13,13 @@ import 'date_time_widget.dart';
 import 'network_widget.dart';
 import 'weather_status_bar_widget.dart';
 
-/// The bar is the clock font size plus 18dp of pill padding, so the default 18sp stays at
-/// the 36dp icon button height (default toolbar is 56dp). The left icons keep their size.
-double _statusBarHeight(int clockSize) => clockSize + 18.0;
+/// Line height of the clock text, fixed so the bar can be sized from the font size.
+const double _clockLineHeight = 1.2;
+
+/// The bar fits the clock pill (text line + 8dp padding + 2dp border) with ~4dp spare, so the
+/// default 18sp stays at the 36dp icon button height (default toolbar is 56dp). The left
+/// icons keep their size.
+double _statusBarHeight(int clockSize) => (clockSize * _clockLineHeight + 14.4).roundToDouble();
 
 class FocusAwareAppBar extends StatefulWidget implements PreferredSizeWidget
 {
@@ -251,6 +255,7 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar>
                       // Define standard text style
                       final textStyle = TextStyle(
                         fontSize: this.widget.clockSize.toDouble(),
+                        height: _clockLineHeight,
                         fontWeight: FontWeight.w400,
                         color: Colors.white,
                         shadows: const [
