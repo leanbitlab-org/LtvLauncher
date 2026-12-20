@@ -1,6 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+import 'package:plugin_platform_interface/plugin_platform_interface.dart';
+
 import 'package:drift/drift.dart';
 import 'package:flauncher/database.dart';
 import 'package:flauncher/models/category.dart';
@@ -174,6 +177,42 @@ void main() {
     expect(categories[0].type, CategoryType.grid);
   });
 
+  test("Import Backup clamps column, row height and spacer values to what the settings pages allow", () async {
+    final file = File('${tempDir.path}/ltv_backup_range.json');
+    await file.writeAsString(json.encode({
+      "version": 1,
+      "settings": {},
+      "apps": [],
+      "categories": [
+        {"id": 1, "name": "Low", "sort": 0, "type": 0, "rowHeight": -5, "columnsCount": 0, "order": 0},
+        {"id": 2, "name": "High", "sort": 0, "type": 0, "rowHeight": 99999, "columnsCount": 500, "order": 1},
+      ],
+      "appsCategories": [],
+      "spacers": [
+        {"id": 1, "height": 0, "order": 2},
+        {"id": 2, "height": 99999, "order": 3},
+      ],
+    }));
+
+    await backupService.importBackup(file);
+    final categories = await database.getCategories();
+    expect(categories.map((c) => c.columnsCount), [Category.MinColumnsCount, Category.MaxColumnsCount]);
+    expect(categories.map((c) => c.rowHeight), [Category.MinRowHeight, Category.MaxRowHeight]);
+    expect((await database.getLauncherSpacers()).map((s) => s.height), [10, 150]);
+  });
+
+  test("a backup folder reached through a symlink is listed once", () async {
+    final link = Link('${tempDir.path}_link');
+    await link.create(tempDir.path);
+    addTearDown(() => link.delete());
+    await File('${tempDir.path}/ltv_backup_one.json').writeAsString('{}');
+    final previous = PathProviderPlatform.instance;
+    PathProviderPlatform.instance = _AliasedDirs(tempDir.path, link.path);
+    addTearDown(() => PathProviderPlatform.instance = previous);
+
+    expect(await backupService.getBackupFiles(), hasLength(1));
+  });
+
   test("a bad backup changes neither settings nor database", () async {
     await sharedPreferences.setString("themes", "modern");
     await database.persistApps([
@@ -196,4 +235,18 @@ void main() {
           "com.test.keep");
     }
   });
+}
+
+/// Two search locations that are the same folder, like /sdcard and /storage/emulated/0.
+class _AliasedDirs extends PathProviderPlatform with MockPlatformInterfaceMixin {
+  final String real;
+  final String alias;
+  _AliasedDirs(this.real, this.alias);
+
+  @override
+  Future<String?> getDownloadsPath() async => real;
+  @override
+  Future<String?> getExternalStoragePath() async => alias;
+  @override
+  Future<String?> getApplicationDocumentsPath() async => real;
 }

@@ -55,6 +55,10 @@ class Category extends LauncherSection
 {
   static const int          ColumnsCount  = 6;
   static const int          RowHeight     = 110;
+  static const int          MinColumnsCount = 5;
+  static const int          MaxColumnsCount = 10;
+  static const int          MinRowHeight    = 80;
+  static const int          MaxRowHeight    = 150;
   static const CategorySort Sort          = CategorySort.manual;
   static const CategoryType Type          = CategoryType.row;
 

@@ -561,7 +561,7 @@ class _CategorySettingsState extends State<_CategorySettings>
                 value: _columnsCount,
                 isDense: true,
                 isExpanded: true,
-                items: [for (int i = 5; i <= 10; i++) i]
+                items: [for (int i = Category.MinColumnsCount; i <= Category.MaxColumnsCount; i++) i]
                     .map(
                       (value) => DropdownMenuItem(
                     value: value,
@@ -592,7 +592,7 @@ class _CategorySettingsState extends State<_CategorySettings>
                 value: _rowHeight,
                 isDense: true,
                 isExpanded: true,
-                items: [for (int i = 80; i <= 150; i += 10) i]
+                items: [for (int i = Category.MinRowHeight; i <= Category.MaxRowHeight; i += 10) i]
                     .map(
                       (value) => DropdownMenuItem(
                     value: value,
