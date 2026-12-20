@@ -1,0 +1,8 @@
+Added: status bar clock size setting (18 to 128).
+Fixed: blocked apps no longer show popups.
+Fixed: newly sideloaded apps go to Non-TV Apps.
+Fixed: disabled apps are hidden.
+Fixed: screensaver clock updates on the minute.
+Fixed: restore reloads notification settings and keeps layout values in range.
+Fixed: duplicate backup entries and untranslated backup dialogs.
+Removed: unused brightness and Wi-Fi change permissions.
