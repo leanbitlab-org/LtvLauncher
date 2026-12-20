@@ -98,6 +98,7 @@
     },
     "importSuccess": "バックアップが正常にインポートされました",
     "importConfirm": "バックアップをインポートしますか？現在の設定とレイアウトが上書きされます。",
+    "noBackupFiles": "バックアップファイルが見つかりません",
     "importError": "バックアップのインポートに失敗しました: {error}",
     "@importError": {
         "placeholders": {

@@ -98,6 +98,7 @@
     },
     "importSuccess": "Backup importado com sucesso",
     "importConfirm": "Tem certeza de que deseja importar o backup? Isso substituirá suas configurações e layout atuais.",
+    "noBackupFiles": "Nenhum arquivo de backup encontrado",
     "importError": "Falha ao importar backup: {error}",
     "@importError": {
         "placeholders": {

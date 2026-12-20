@@ -98,6 +98,7 @@
     },
     "importSuccess": "備份已成功匯入",
     "importConfirm": "確定要匯入備份嗎？這會覆蓋你目前的設定與版面配置。",
+    "noBackupFiles": "找不到備份檔案",
     "importError": "匯入備份失敗：{error}",
     "@importError": {
         "placeholders": {

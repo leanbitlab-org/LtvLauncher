@@ -247,6 +247,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get importConfirm => 'Імпортувати резервну копію? Поточні налаштування та компонування буде замінено.';
 
   @override
+  String get noBackupFiles => 'Файли резервних копій не знайдено';
+
+  @override
   String importError(String error) {
     return 'Не вдалося імпортувати резервну копію: $error';
   }

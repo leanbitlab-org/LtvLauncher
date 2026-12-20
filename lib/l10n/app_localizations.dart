@@ -592,6 +592,12 @@ abstract class AppLocalizations {
   /// **'Are you sure you want to import the backup? This will overwrite your current settings and layout.'**
   String get importConfirm;
 
+  /// No description provided for @noBackupFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'No backup files found'**
+  String get noBackupFiles;
+
   /// No description provided for @importError.
   ///
   /// In en, this message translates to:

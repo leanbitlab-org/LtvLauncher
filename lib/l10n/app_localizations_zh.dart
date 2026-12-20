@@ -247,6 +247,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importConfirm => '确定要导入备份吗？这将会覆盖你当前的设置和布局。';
 
   @override
+  String get noBackupFiles => '未找到备份文件';
+
+  @override
   String importError(String error) {
     return '导入备份失败：$error';
   }
@@ -740,6 +743,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get importConfirm => '確定要匯入備份嗎？這會覆蓋你目前的設定與版面配置。';
+
+  @override
+  String get noBackupFiles => '找不到備份檔案';
 
   @override
   String importError(String error) {

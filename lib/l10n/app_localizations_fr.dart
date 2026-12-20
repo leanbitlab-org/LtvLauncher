@@ -247,6 +247,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get importConfirm => 'Voulez-vous vraiment importer la sauvegarde ? Cela remplacera vos paramètres et votre disposition actuels.';
 
   @override
+  String get noBackupFiles => 'Aucun fichier de sauvegarde trouvé';
+
+  @override
   String importError(String error) {
     return 'Échec de l\'importation de la sauvegarde : $error';
   }

@@ -247,6 +247,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get importConfirm => 'האם אתה בטוח שברצונך לייבא את הגיבוי? פעולה זו תחליף את ההגדרות והפריסה הנוכחיות שלך.';
 
   @override
+  String get noBackupFiles => 'לא נמצאו קבצי גיבוי';
+
+  @override
   String importError(String error) {
     return 'ייבוא הגיבוי נכשל: $error';
   }

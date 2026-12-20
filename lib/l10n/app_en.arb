@@ -98,6 +98,7 @@
     },
     "importSuccess": "Backup imported successfully",
     "importConfirm": "Are you sure you want to import the backup? This will overwrite your current settings and layout.",
+    "noBackupFiles": "No backup files found",
     "importError": "Failed to import backup: {error}",
     "@importError": {
         "placeholders": {

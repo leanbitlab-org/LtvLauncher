@@ -247,6 +247,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get importConfirm => 'क्या आप वाकई बैकअप आयात करना चाहते हैं? यह आपकी वर्तमान सेटिंग्स और लेआउट को ओवरराइट कर देगा।';
 
   @override
+  String get noBackupFiles => 'कोई बैकअप फ़ाइल नहीं मिली';
+
+  @override
   String importError(String error) {
     return 'बैकअप आयात करने में विफल: $error';
   }

@@ -247,6 +247,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get importConfirm => '백업을 가져오시겠습니까? 현재 설정 및 레이아웃을 덮어씁니다.';
 
   @override
+  String get noBackupFiles => '백업 파일을 찾을 수 없습니다';
+
+  @override
   String importError(String error) {
     return '백업 가져오기 실패: $error';
   }

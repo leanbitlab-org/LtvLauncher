@@ -98,6 +98,7 @@
     },
     "importSuccess": "הגיבוי יובא בהצלחה",
     "importConfirm": "האם אתה בטוח שברצונך לייבא את הגיבוי? פעולה זו תחליף את ההגדרות והפריסה הנוכחיות שלך.",
+    "noBackupFiles": "לא נמצאו קבצי גיבוי",
     "importError": "ייבוא הגיבוי נכשל: {error}",
     "@importError": {
         "placeholders": {

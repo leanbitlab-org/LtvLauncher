@@ -98,6 +98,7 @@
     },
     "importSuccess": "Copia de seguridad importada con éxito",
     "importConfirm": "¿Está seguro de que desea importar la copia de seguridad? Esto sobrescribirá su configuración y diseño actuales.",
+    "noBackupFiles": "No se encontraron archivos de copia de seguridad",
     "importError": "Error al importar la copia de seguridad: {error}",
     "@importError": {
         "placeholders": {
