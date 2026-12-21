@@ -144,10 +144,10 @@ public class ClockScreensaverService extends DreamService {
         targetCenterX = currentCenterX;
         targetCenterY = currentCenterY;
 
-        // Update time every minute
+        // Update time at the start of every minute
         updateTimeRunnable = () -> {
             updateTime();
-            handler.postDelayed(updateTimeRunnable, 60000);
+            handler.postDelayed(updateTimeRunnable, 60000 - System.currentTimeMillis() % 60000);
         };
 
         // Move clock every 30 seconds
