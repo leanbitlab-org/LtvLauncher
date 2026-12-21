@@ -1,3 +1,4 @@
+import 'package:flauncher/providers/notifications_service.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/backup_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
@@ -212,6 +213,7 @@ class BackupRestorePage extends StatelessWidget {
     final backupService = context.read<BackupService>();
     final settingsService = context.read<SettingsService>();
     final appsService = context.read<AppsService>();
+    final notificationsService = context.read<NotificationsService>();
 
     showDialog(
       context: context,
@@ -229,6 +231,7 @@ class BackupRestorePage extends StatelessWidget {
               try {
                 await backupService.importBackup(entry.file, settingsService);
                 settingsService.reload();
+                await notificationsService.reload();
                 await appsService.refreshState();
                 if (context.mounted) {
                   showDialog(

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flauncher/providers/notifications_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 import '../mocks.mocks.dart';
@@ -15,6 +16,7 @@ void main() {
   late StreamController<List<Map<dynamic, dynamic>>> streamController;
 
   setUp(() {
+    SharedPreferences.resetStatic();
     SharedPreferencesStorePlatform.instance = InMemorySharedPreferencesStore.empty();
 
     mockChannel = MockFLauncherChannel();
@@ -41,6 +43,25 @@ void main() {
 
   tearDown(() {
     streamController.close();
+  });
+
+  group('Restore', () {
+    test('reload picks up restored settings and mirrors the block list for Java', () async {
+      notificationsService = NotificationsService(mockChannel);
+      while (!notificationsService.initialized) {
+        await Future.delayed(Duration.zero);
+      }
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList('blocked_notification_packages', ['pkg.a', 'pkg.b']);
+
+      await notificationsService.reload();
+
+      expect(notificationsService.blockedPackages, {'pkg.a', 'pkg.b'});
+      expect(prefs.getString('blocked_notification_packages_csv'), 'pkg.a,pkg.b');
+
+      await notificationsService.unblockPackage('pkg.a');
+      expect(prefs.getString('blocked_notification_packages_csv'), 'pkg.b');
+    });
   });
 
   group('Initialization', () {
