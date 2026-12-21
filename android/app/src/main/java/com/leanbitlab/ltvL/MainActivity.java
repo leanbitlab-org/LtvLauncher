@@ -184,16 +184,6 @@ public class MainActivity extends FlutterActivity {
                     requestUsageStatsPermission();
                     result.success(null);
                 }
-                case "checkWriteSettingsPermission" -> result.success(checkWriteSettingsPermission());
-                case "requestWriteSettingsPermission" -> result.success(requestWriteSettingsPermission());
-                case "setSystemBrightness" -> {
-                    Integer brightness = call.argument("brightness");
-                    if (brightness != null) {
-                        replyAsync(result, () -> setSystemBrightness(brightness));
-                    } else {
-                        result.error("INVALID_ARGUMENT", "Missing brightness", null);
-                    }
-                }
                 case "openDefaultLauncherSettings" -> result.success(openDefaultLauncherSettings());
                 case "openWifiSettings" -> result.success(openWifiSettings());
                 case "openVpnSettings" -> result.success(openVpnSettings());
@@ -487,6 +477,8 @@ public class MainActivity extends FlutterActivity {
         Map<String, Serializable> map = new java.util.HashMap<>();
         PackageManager packageManager = getPackageManager();
         Intent intent = packageManager.getLeanbackLaunchIntentForPackage(packageName);
+        // Same meaning as in getApplications: no TV start screen.
+        boolean sideloaded = intent == null;
 
         if (intent == null) {
             intent = packageManager.getLaunchIntentForPackage(packageName);
@@ -496,7 +488,7 @@ public class MainActivity extends FlutterActivity {
             ActivityInfo activityInfo = intent.resolveActivityInfo(getPackageManager(), 0);
 
             if (activityInfo != null) {
-                map = buildAppMap(activityInfo, false, null);
+                map = buildAppMap(activityInfo, sideloaded, null);
             }
         }
 
@@ -877,61 +869,6 @@ public class MainActivity extends FlutterActivity {
     private void requestUsageStatsPermission() {
         Intent intent = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
         tryStartActivity(intent);
-    }
-
-    private boolean checkWriteSettingsPermission() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            return Settings.System.canWrite(this);
-        }
-        return true;
-    }
-
-    private boolean requestWriteSettingsPermission() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            try {
-                Intent intent = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS,
-                        Uri.parse("package:" + getPackageName()));
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                if (tryStartActivity(intent)) {
-                    return true;
-                }
-            } catch (Exception ignored) {}
-            try {
-                Intent intent = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS);
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                if (tryStartActivity(intent)) {
-                    return true;
-                }
-            } catch (Exception ignored) {}
-            try {
-                Intent intent = new Intent(Settings.ACTION_SETTINGS);
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                return tryStartActivity(intent);
-            } catch (Exception ignored) {}
-            return false;
-        }
-        return true;
-    }
-
-    private boolean setSystemBrightness(int brightness) {
-        if (checkWriteSettingsPermission()) {
-            try {
-                android.content.ContentResolver resolver = getContentResolver();
-                // 1. Standard Android brightness
-                Settings.System.putInt(resolver, Settings.System.SCREEN_BRIGHTNESS_MODE, Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL);
-                Settings.System.putInt(resolver, Settings.System.SCREEN_BRIGHTNESS, brightness);
-                
-                // 2. Try common TV "Backlight" keys (Vendor specific)
-                Settings.System.putInt(resolver, "backlight", brightness);
-                Settings.System.putInt(resolver, "backlight_level", brightness);
-                
-                return true;
-            } catch (Exception e) {
-                // Ignore errors on specific keys as they may not exist
-                return true; 
-            }
-        }
-        return false;
     }
 
     private boolean openDefaultLauncherSettings() {

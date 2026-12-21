@@ -1,3 +1,4 @@
+import 'package:flauncher/widgets/card_focus_style.dart';
 import 'package:flauncher/models/watch_next_program.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
@@ -322,174 +323,25 @@ class _WatchNextCardState extends State<WatchNextCard> with TickerProviderStateM
       }
     }
 
-    BorderRadius borderRadius;
-    BorderRadius innerBorderRadius;
-
-    switch (themes) {
-      case 'premium':
-        borderRadius = BorderRadius.circular(16);
-        innerBorderRadius = BorderRadius.circular(14);
-        break;
-      case 'glow':
-        borderRadius = BorderRadius.circular(12);
-        innerBorderRadius = BorderRadius.circular(10);
-        break;
-      case 'squircle':
-        borderRadius = BorderRadius.circular(24);
-        innerBorderRadius = BorderRadius.circular(22);
-        break;
-      case 'classic':
-        borderRadius = BorderRadius.zero;
-        innerBorderRadius = BorderRadius.zero;
-        break;
-      case 'minimal':
-        borderRadius = BorderRadius.circular(4);
-        innerBorderRadius = BorderRadius.circular(2);
-        break;
-      case 'capsule':
-        borderRadius = BorderRadius.circular(100);
-        innerBorderRadius = BorderRadius.circular(98);
-        break;
-      case 'modern':
-      default:
-        borderRadius = BorderRadius.circular(8);
-        innerBorderRadius = BorderRadius.circular(6);
-        break;
-    }
+    final (borderRadius, innerBorderRadius) = cardBorderRadii(themes);
 
     final bool shouldHighlight = _shouldHighlight(context);
 
-    double scale = 1.0;
-    if (shouldHighlight) {
-      if (themes == 'premium') {
-        scale = 1.15;
-      } else if (themes == 'classic') {
-        scale = 1.0;
-      } else if (themes == 'minimal') {
-        scale = 1.05;
-      } else if (themes == 'glow' || themes == 'squircle') {
-        scale = 1.12;
-      } else {
-        scale = 1.1;
-      }
-
-      if (cardWidth > 0) {
-        // Gap between cards is at least 16px.
-        // Limit horizontal expansion to 14px per side to prevent cropping with the next card.
-        double maxScale = 1.0 + (28.0 / cardWidth);
-        if (scale > maxScale) {
-          scale = maxScale;
-        }
-      }
-    }
-
-    final double elevation = shouldHighlight
-        ? (themes == 'minimal' ? 6 : (themes == 'classic' ? 8 : 16))
-        : 0;
+    final double scale = shouldHighlight ? cardFocusScale(themes, cardWidth) : 1.0;
+    final double elevation = shouldHighlight ? cardFocusElevation(themes) : 0;
     final Color shadowColor = (shouldHighlight && themes == 'glow')
         ? accentColor.withOpacity(0.85)
         : Colors.black;
 
-    Widget? highlightWidget;
-    if (shouldHighlight && !hideHighlightOutlineOnHomescreen) {
-      if (themes == 'premium') {
-        _animation.stop();
-      } else if (themes == 'classic') {
-        _animation.stop();
-        highlightWidget = IgnorePointer(
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: borderRadius,
-              border: Border.all(color: accentColor, width: 4),
-            ),
-          ),
-        );
-      } else if (themes == 'minimal') {
-        _animation.stop();
-        highlightWidget = IgnorePointer(
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: borderRadius,
-              border: Border.all(color: accentColor, width: 2),
-            ),
-          ),
-        );
-      } else if (themes == 'glow') {
-        _animation.stop();
-        highlightWidget = IgnorePointer(
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: borderRadius,
-              border: Border.all(color: accentColor, width: 3),
-            ),
-          ),
-        );
-      } else if (appHighlightAnimationEnabled) {
-        if (!_animation.isAnimating) {
-          _animation.repeat(reverse: true);
-        }
-        highlightWidget = AnimatedBuilder(
-          animation: _animation,
-          builder: (context, child) {
-            final opacity = 0.4 + (_animation.value * 0.6);
-            return IgnorePointer(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      borderRadius: borderRadius,
-                      border: Border.all(
-                        color: accentColor.withOpacity(opacity),
-                        width: 2,
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(2),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: innerBorderRadius,
-                        border: Border.all(
-                          color: Colors.black.withOpacity(opacity),
-                          width: 2,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      } else {
-        _animation.stop();
-        highlightWidget = IgnorePointer(
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  borderRadius: borderRadius,
-                  border: Border.all(color: accentColor, width: 2),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(2),
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: innerBorderRadius,
-                    border: Border.all(color: Colors.black, width: 2),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      }
-    } else {
-      _animation.stop();
-    }
+    final Widget highlightWidget = cardFocusOutline(
+      visible: shouldHighlight && !hideHighlightOutlineOnHomescreen,
+      theme: themes,
+      accentColor: accentColor,
+      animationEnabled: appHighlightAnimationEnabled,
+      animation: _animation,
+      borderRadius: borderRadius,
+      innerBorderRadius: innerBorderRadius,
+    );
 
     // Progress percentage
     final double progress = widget.program.safeProgress;
@@ -682,7 +534,7 @@ class _WatchNextCardState extends State<WatchNextCard> with TickerProviderStateM
                             ),
                           ),
                         ),
-                        if (highlightWidget != null) highlightWidget,
+                        highlightWidget,
                       ],
                     ),
                   ),

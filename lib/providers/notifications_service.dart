@@ -68,16 +68,37 @@ class NotificationsService extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<void> _init() async {
     _prefs = await SharedPreferences.getInstance();
-
-    _systemPopupEnabled = _prefs?.getBool('system_notifications_popup') ?? false;
-    _hidePersistentNotifications = _prefs?.getBool('hide_persistent_notifications') ?? false;
-    final blockedList = _prefs?.getStringList('blocked_notification_packages') ?? [];
-    _blockedPackages = blockedList.toSet();
+    await _readSettings();
 
     await checkOverlayPermission();
     await checkPermission();
 
     _initialized = true;
+    notifyListeners();
+  }
+
+  Future<void> _readSettings() async {
+    _systemPopupEnabled = _prefs?.getBool('system_notifications_popup') ?? false;
+    _hidePersistentNotifications = _prefs?.getBool('hide_persistent_notifications') ?? false;
+    final blockedList = _prefs?.getStringList('blocked_notification_packages') ?? [];
+    _blockedPackages = blockedList.toSet();
+    await _saveBlockedForPopup();
+  }
+
+  /// The popup is drawn by the Java listener service, which reads this copy.
+  Future<void> _saveBlockedForPopup() async {
+    await _prefs?.setString('blocked_notification_packages_csv', _blockedPackages.join(','));
+  }
+
+  Future<void> _saveBlocked() async {
+    await _prefs?.setStringList('blocked_notification_packages', _blockedPackages.toList());
+    await _saveBlockedForPopup();
+  }
+
+  /// Re-reads the settings after a backup restore wrote them.
+  Future<void> reload() async {
+    await _readSettings();
+    _processNotifications();
     notifyListeners();
   }
 
@@ -192,7 +213,7 @@ class NotificationsService extends ChangeNotifier with WidgetsBindingObserver {
     } else {
       _blockedPackages.add(packageName);
     }
-    await _prefs?.setStringList('blocked_notification_packages', _blockedPackages.toList());
+    await _saveBlocked();
     _processNotifications();
     notifyListeners();
   }
@@ -200,7 +221,7 @@ class NotificationsService extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> blockPackage(String packageName) async {
     if (!_blockedPackages.contains(packageName)) {
       _blockedPackages.add(packageName);
-      await _prefs?.setStringList('blocked_notification_packages', _blockedPackages.toList());
+      await _saveBlocked();
       _processNotifications();
       notifyListeners(); // screens show these values even when no notification changed
     }
@@ -209,7 +230,7 @@ class NotificationsService extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> unblockPackage(String packageName) async {
     if (_blockedPackages.contains(packageName)) {
       _blockedPackages.remove(packageName);
-      await _prefs?.setStringList('blocked_notification_packages', _blockedPackages.toList());
+      await _saveBlocked();
       _processNotifications();
       notifyListeners(); // screens show these values even when no notification changed
     }
@@ -218,7 +239,7 @@ class NotificationsService extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> unblockAllPackages() async {
     if (_blockedPackages.isNotEmpty) {
       _blockedPackages.clear();
-      await _prefs?.setStringList('blocked_notification_packages', []);
+      await _saveBlocked();
       _processNotifications();
       notifyListeners(); // screens show these values even when no notification changed
     }

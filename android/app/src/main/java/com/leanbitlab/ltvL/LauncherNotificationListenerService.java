@@ -111,6 +111,12 @@ public class LauncherNotificationListenerService extends NotificationListenerSer
             return;
         }
 
+        // Written by NotificationsService: Java cannot read the plugin's string lists.
+        String blocked = prefs.getString("flutter.blocked_notification_packages_csv", "");
+        if (java.util.Arrays.asList(blocked.split(",")).contains(sbn.getPackageName())) {
+            return;
+        }
+
         android.app.Notification notification = sbn.getNotification();
         if (notification == null) return;
 

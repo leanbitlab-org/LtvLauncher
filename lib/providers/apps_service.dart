@@ -173,6 +173,18 @@ class AppsService extends ChangeNotifier {
           }
           categoriesToSort.forEach(sortCategory);
           break;
+        case "PACKAGE_DISABLED":
+          // The database rows stay, so the app returns to its sections when enabled.
+          // Apps launched by an action (system Settings) have no start screen of their own.
+          final App? disabled = _applications[event['packageName']];
+          if (disabled == null || disabled.action != null) return;
+          _applications.remove(disabled.packageName);
+          for (int categoryId in disabled.categoryOrders.keys) {
+            _categoriesById[categoryId]
+                ?.applications
+                .removeWhere((app) => app.packageName == disabled.packageName);
+          }
+          break;
         case "PACKAGE_REMOVED":
           String packageName = event['packageName'];
           await _database.deleteApps([packageName]);
@@ -619,9 +631,9 @@ class AppsService extends ChangeNotifier {
     }
 
     final bytes = await _fLauncherChannel.getApplicationBanner(packageName);
-    if (bytes.isNotEmpty) {
-      _bannerCache[packageName] = bytes;
-    }
+    // Empty is cached too (most apps without a banner never get one); package
+    // events clear the entry.
+    _bannerCache[packageName] = bytes;
     return bytes;
   }
 

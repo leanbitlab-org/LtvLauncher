@@ -175,12 +175,6 @@ public class NetworkEventStreamHandler implements EventChannel.StreamHandler
         }
 
         @Override
-        public void onAvailable(@NonNull Network network) {
-            Map<String, Object> map = NetworkUtils.getNetworkInformation(_context, network);
-            postEvent(new java.util.HashMap<String, Object>() {{ put("name", "NETWORK_AVAILABLE"); put("arguments", map); }});
-        }
-
-        @Override
         public void onCapabilitiesChanged(@NonNull Network network, @NonNull NetworkCapabilities networkCapabilities) {
             Map<String, Object> map = NetworkUtils.getNetworkInformation(_context, network);
 
@@ -197,20 +191,5 @@ public class NetworkEventStreamHandler implements EventChannel.StreamHandler
 
             postEvent(new java.util.HashMap<String, Object>() {{ put("name", "CAPABILITIES_CHANGED"); put("arguments", map); }});
         }
-
-        @Override
-        public void onLost(@NonNull Network network) {
-            stopTelephonyUpdates();
-
-            Network activeNetwork = _connectivityManager.getActiveNetwork();
-            if (activeNetwork == null) {
-                postEvent(new java.util.HashMap<String, Object>() {{ put("name", "NETWORK_UNAVAILABLE"); }});
-            } else {
-                Map<String, Object> map = NetworkUtils.getNetworkInformation(_context, activeNetwork);
-                postEvent(new java.util.HashMap<String, Object>() {{ put("name", "CAPABILITIES_CHANGED"); put("arguments", map); }});
-            }
-        }
     }
 }
-
-

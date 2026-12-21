@@ -18,6 +18,7 @@
 
 import 'dart:async';
 
+import 'package:flauncher/widgets/card_focus_style.dart';
 import 'package:flauncher/actions.dart';
 import 'package:flauncher/app_image_type.dart';
 import 'package:flauncher/providers/apps_service.dart';
@@ -175,40 +176,7 @@ class _AppCardState extends State<AppCard> with TickerProviderStateMixin {
     final bool hideHighlightOutlineOnHomescreen = context.select<SettingsService, bool>((s) => s.hideHighlightOutlineOnHomescreen);
     final bool appSelectorTransitionAnimationEnabled = context.select<SettingsService, bool>((s) => s.appSelectorTransitionAnimationEnabled);
 
-    BorderRadius borderRadius;
-    BorderRadius innerBorderRadius;
-
-    switch (themes) {
-      case 'premium':
-        borderRadius = BorderRadius.circular(16);
-        innerBorderRadius = BorderRadius.circular(14);
-        break;
-      case 'glow':
-        borderRadius = BorderRadius.circular(12);
-        innerBorderRadius = BorderRadius.circular(10);
-        break;
-      case 'squircle':
-        borderRadius = BorderRadius.circular(24);
-        innerBorderRadius = BorderRadius.circular(22);
-        break;
-      case 'classic':
-        borderRadius = BorderRadius.zero;
-        innerBorderRadius = BorderRadius.zero;
-        break;
-      case 'minimal':
-        borderRadius = BorderRadius.circular(4);
-        innerBorderRadius = BorderRadius.circular(2);
-        break;
-      case 'capsule':
-        borderRadius = BorderRadius.circular(100);
-        innerBorderRadius = BorderRadius.circular(98);
-        break;
-      case 'modern':
-      default:
-        borderRadius = BorderRadius.circular(8);
-        innerBorderRadius = BorderRadius.circular(6);
-        break;
-    }
+    final (borderRadius, innerBorderRadius) = cardBorderRadii(themes);
 
     return FocusKeyboardListener(
       onPressed: (key) => _onPressed(context, key),
@@ -248,7 +216,7 @@ class _AppCardState extends State<AppCard> with TickerProviderStateMixin {
                             child: Material(
                           borderRadius: borderRadius,
                           clipBehavior: Clip.antiAlias,
-                          elevation: shouldHighlight ? (themes == 'minimal' ? 6 : (themes == 'classic' ? 8 : 16)) : 0,
+                          elevation: shouldHighlight ? cardFocusElevation(themes) : 0,
                           shadowColor: (shouldHighlight && themes == 'glow') ? accentColor.withOpacity(0.85) : Colors.black,
                           child: Stack(
                             fit: StackFit.expand,
@@ -336,144 +304,15 @@ class _AppCardState extends State<AppCard> with TickerProviderStateMixin {
                                   final (animationEnabled, accentColorHex) = settings;
                                   final accentColor = Color(int.parse('FF$accentColorHex', radix: 16));
 
-                                  if (shouldHighlight && !hideHighlightOutlineOnHomescreen) {
-                                    if (themes == 'premium') {
-                                      _animation.stop();
-                                      return const SizedBox();
-                                    }
-                                    if (themes == 'classic') {
-                                      _animation.stop();
-                                      return IgnorePointer(
-                                        child: Stack(
-                                          fit: StackFit.expand,
-                                          children: [
-                                            Container(
-                                              decoration: BoxDecoration(
-                                                borderRadius: borderRadius,
-                                                border: Border.all(
-                                                  color: accentColor,
-                                                  width: 4
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      );
-                                    }
-                                    if (themes == 'minimal') {
-                                      _animation.stop();
-                                      return IgnorePointer(
-                                        child: Stack(
-                                          fit: StackFit.expand,
-                                          children: [
-                                            Container(
-                                              decoration: BoxDecoration(
-                                                borderRadius: borderRadius,
-                                                border: Border.all(
-                                                  color: accentColor,
-                                                  width: 2
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      );
-                                    }
-                                    if (themes == 'glow') {
-                                      _animation.stop();
-                                      return IgnorePointer(
-                                        child: Stack(
-                                          fit: StackFit.expand,
-                                          children: [
-                                            Container(
-                                              decoration: BoxDecoration(
-                                                borderRadius: borderRadius,
-                                                border: Border.all(
-                                                  color: accentColor,
-                                                  width: 3
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      );
-                                    }
-                                    if (animationEnabled) {
-                                      if (!_animation.isAnimating) {
-                                        _animation.repeat(reverse: true);
-                                      }
-                                      return AnimatedBuilder(
-                                        animation: _animation,
-                                        builder: (context, child) {
-                                          final opacity = 0.4 + (_animation.value * 0.6);
-
-                                          return IgnorePointer(
-                                            child: Stack(
-                                              fit: StackFit.expand,
-                                              children: [
-                                                // Outer outline (Accent Color)
-                                                Container(
-                                                  decoration: BoxDecoration(
-                                                    borderRadius: borderRadius,
-                                                    border: Border.all(
-                                                      color: accentColor.withOpacity(opacity),
-                                                      width: 2
-                                                    ),
-                                                  ),
-                                                ),
-                                                // Inner outline (Black)
-                                                Padding(
-                                                  padding: const EdgeInsets.all(2),
-                                                  child: Container(
-                                                    decoration: BoxDecoration(
-                                                      borderRadius: innerBorderRadius,
-                                                      border: Border.all(
-                                                        color: Colors.black.withOpacity(opacity),
-                                                        width: 2
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          );
-                                        },
-                                      );
-                                    } else {
-                                      _animation.stop();
-                                      return IgnorePointer(
-                                        child: Stack(
-                                          fit: StackFit.expand,
-                                          children: [
-                                            Container(
-                                              decoration: BoxDecoration(
-                                                borderRadius: borderRadius,
-                                                border: Border.all(
-                                                  color: accentColor,
-                                                  width: 2
-                                                ),
-                                              ),
-                                            ),
-                                            Padding(
-                                              padding: const EdgeInsets.all(2),
-                                              child: Container(
-                                                decoration: BoxDecoration(
-                                                  borderRadius: innerBorderRadius,
-                                                  border: Border.all(
-                                                    color: Colors.black,
-                                                    width: 2
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      );
-                                    }
-                                  }
-
-                                  _animation.stop();
-                                  return const SizedBox();
+                                  return cardFocusOutline(
+                                    visible: shouldHighlight && !hideHighlightOutlineOnHomescreen,
+                                    theme: themes,
+                                    accentColor: accentColor,
+                                    animationEnabled: animationEnabled,
+                                    animation: _animation,
+                                    borderRadius: borderRadius,
+                                    innerBorderRadius: innerBorderRadius,
+                                  );
                                 },
                               ),
                             ],
@@ -611,29 +450,7 @@ class _AppCardState extends State<AppCard> with TickerProviderStateMixin {
   }
 
   Matrix4 _scaleTransform(BuildContext context, String theme, double maxWidth) {
-    double scale = 1.0;
-    if (!_moving && _shouldHighlight(context)) {
-      if (theme == 'premium') {
-        scale = 1.15;
-      } else if (theme == 'classic') {
-        scale = 1.0;
-      } else if (theme == 'minimal') {
-        scale = 1.05;
-      } else if (theme == 'glow' || theme == 'squircle') {
-        scale = 1.12;
-      } else {
-        scale = 1.1;
-      }
-
-      if (maxWidth > 0) {
-        // Gap between cards is at least 16px.
-        // Limit horizontal expansion to 14px per side to prevent cropping with the next card.
-        double maxScale = 1.0 + (28.0 / maxWidth);
-        if (scale > maxScale) {
-          scale = maxScale;
-        }
-      }
-    }
+    final double scale = !_moving && _shouldHighlight(context) ? cardFocusScale(theme, maxWidth) : 1.0;
     return Matrix4.diagonal3Values(scale, scale, 1.0);
   }
 
