@@ -12,9 +12,49 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../mocks.mocks.dart';
 
+void Function(Map<String, dynamic>)? _appsListener;
+
 void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
+  });
+
+  group("AppsService app events", () {
+    test("remembers that an app has no banner", () async {
+      final channel = MockFLauncherChannel();
+      final appsService = await _buildInitialisedAppsService(
+          channel, MockFLauncherDatabase());
+
+      await appsService.getAppBanner("app.plain");
+      await appsService.getAppBanner("app.plain");
+
+      verify(channel.getApplicationBanner("app.plain")).called(1);
+    });
+
+    test("a disabled app leaves the screen but keeps its saved section", () async {
+      final channel = MockFLauncherChannel();
+      final database = MockFLauncherDatabase();
+      final appsService =
+          await _buildInitialisedAppsService(channel, database);
+      when(database.persistApps(any)).thenAnswer((_) => Future.value());
+      final void Function(Map<String, dynamic>) send;
+      // The listener was registered during init, before clearInteractions.
+      send = _appsListener!;
+      send({
+        'action': 'PACKAGES_AVAILABLE',
+        'activitiesInfo': [
+          {'packageName': 'app.off', 'name': 'Off', 'version': '1', 'sideloaded': true}
+        ]
+      });
+      await Future.delayed(const Duration(milliseconds: 10));
+      expect(appsService.getApp('app.off')?.sideloaded, isTrue);
+
+      send({'action': 'PACKAGE_DISABLED', 'packageName': 'app.off'});
+      await Future.delayed(const Duration(milliseconds: 10));
+
+      expect(appsService.getApp('app.off') == null, isTrue);
+      verifyNever(database.deleteApps(any));
+    });
   });
 
   group("removeCustomAppBanner", () {
@@ -1134,6 +1174,9 @@ Future<AppsService> _buildInitialisedAppsService(
   when(database.transaction(any))
       .thenAnswer((realInvocation) => realInvocation.positionalArguments[0]());
   when(database.wasCreated).thenReturn(false);
+  when(channel.addAppsChangedListener(any)).thenAnswer((invocation) {
+    _appsListener = invocation.positionalArguments[0];
+  });
   final appsService = AppsService(channel, database);
 
   while (!appsService.initialized) {
