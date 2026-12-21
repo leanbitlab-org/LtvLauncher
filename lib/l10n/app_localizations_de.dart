@@ -247,6 +247,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get importConfirm => 'Möchten Sie die Sicherung wirklich importieren? Dies wird Ihre aktuellen Einstellungen und Ihr Layout überschreiben.';
 
   @override
+  String get noBackupFiles => 'Keine Sicherungsdateien gefunden';
+
+  @override
   String importError(String error) {
     return 'Importieren der Sicherung fehlgeschlagen: $error';
   }

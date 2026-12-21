@@ -98,6 +98,7 @@
     },
     "importSuccess": "Sauvegarde importée avec succès",
     "importConfirm": "Voulez-vous vraiment importer la sauvegarde ? Cela remplacera vos paramètres et votre disposition actuels.",
+    "noBackupFiles": "Aucun fichier de sauvegarde trouvé",
     "importError": "Échec de l'importation de la sauvegarde : {error}",
     "@importError": {
         "placeholders": {

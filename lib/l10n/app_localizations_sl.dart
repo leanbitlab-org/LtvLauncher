@@ -247,6 +247,9 @@ class AppLocalizationsSl extends AppLocalizations {
   String get importConfirm => 'Ali ste prepričani, da želite uvoziti varnostno kopijo? To bo prepisalo vaše trenutne nastavitve in postavitev.';
 
   @override
+  String get noBackupFiles => 'Datotek varnostnih kopij ni bilo mogoče najti';
+
+  @override
   String importError(String error) {
     return 'Uvoz varnostne kopije ni uspel: $error';
   }

@@ -247,6 +247,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get importConfirm => 'バックアップをインポートしますか？現在の設定とレイアウトが上書きされます。';
 
   @override
+  String get noBackupFiles => 'バックアップファイルが見つかりません';
+
+  @override
   String importError(String error) {
     return 'バックアップのインポートに失敗しました: $error';
   }

@@ -247,6 +247,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get importConfirm => 'هل أنت متأكد أنك تريد استيراد النسخ الاحتياطي؟ سيؤدي هذا إلى الكتابة فوق إعداداتك وتخطيطك الحاليين.';
 
   @override
+  String get noBackupFiles => 'لم يتم العثور على ملفات نسخ احتياطي';
+
+  @override
   String importError(String error) {
     return 'فشل استيراد النسخ الاحتياطي: $error';
   }

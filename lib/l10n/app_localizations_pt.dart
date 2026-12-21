@@ -247,6 +247,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get importConfirm => 'Tem certeza de que deseja importar o backup? Isso substituirá suas configurações e layout atuais.';
 
   @override
+  String get noBackupFiles => 'Nenhum arquivo de backup encontrado';
+
+  @override
   String importError(String error) {
     return 'Falha ao importar backup: $error';
   }

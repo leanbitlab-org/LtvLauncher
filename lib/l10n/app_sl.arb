@@ -77,6 +77,7 @@
     "exportSuccess": "Varnostna kopija uspešno izvožena v {path}",
     "importSuccess": "Varnostna kopija uspešno uvožena",
     "importConfirm": "Ali ste prepričani, da želite uvoziti varnostno kopijo? To bo prepisalo vaše trenutne nastavitve in postavitev.",
+    "noBackupFiles": "Datotek varnostnih kopij ni bilo mogoče najti",
     "importError": "Uvoz varnostne kopije ni uspel: {error}",
     "exportError": "Izvoz varnostne kopije ni uspel: {error}",
     "shareBackup": "Deli varnostno kopijo",

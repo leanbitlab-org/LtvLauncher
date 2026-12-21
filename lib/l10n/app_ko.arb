@@ -98,6 +98,7 @@
     },
     "importSuccess": "백업을 성공적으로 가져왔습니다",
     "importConfirm": "백업을 가져오시겠습니까? 현재 설정 및 레이아웃을 덮어씁니다.",
+    "noBackupFiles": "백업 파일을 찾을 수 없습니다",
     "importError": "백업 가져오기 실패: {error}",
     "@importError": {
         "placeholders": {

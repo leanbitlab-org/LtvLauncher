@@ -247,6 +247,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get importConfirm => 'Вы уверены, что хотите импортировать резервную копию? Это перезапишет ваши текущие настройки и макет.';
 
   @override
+  String get noBackupFiles => 'Файлы резервных копий не найдены';
+
+  @override
   String importError(String error) {
     return 'Не удалось импортировать резервную копию: $error';
   }

@@ -98,6 +98,7 @@
     },
     "importSuccess": "Sicherung erfolgreich importiert",
     "importConfirm": "Möchten Sie die Sicherung wirklich importieren? Dies wird Ihre aktuellen Einstellungen und Ihr Layout überschreiben.",
+    "noBackupFiles": "Keine Sicherungsdateien gefunden",
     "importError": "Importieren der Sicherung fehlgeschlagen: {error}",
     "@importError": {
         "placeholders": {

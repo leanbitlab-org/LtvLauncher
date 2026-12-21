@@ -247,6 +247,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get importConfirm => 'Yedeği içe aktarmak istediğinizden emin misiniz? Bu işlem mevcut ayarlarınızın ve düzeninizin üzerine yazacaktır.';
 
   @override
+  String get noBackupFiles => 'Yedek dosyası bulunamadı';
+
+  @override
   String importError(String error) {
     return 'Yedek içe aktarılamadı: $error';
   }

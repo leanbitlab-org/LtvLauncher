@@ -247,6 +247,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get importConfirm => '¿Está seguro de que desea importar la copia de seguridad? Esto sobrescribirá su configuración y diseño actuales.';
 
   @override
+  String get noBackupFiles => 'No se encontraron archivos de copia de seguridad';
+
+  @override
   String importError(String error) {
     return 'Error al importar la copia de seguridad: $error';
   }

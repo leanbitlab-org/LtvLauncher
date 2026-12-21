@@ -98,6 +98,7 @@
     },
     "importSuccess": "Yedek başarıyla içe aktarıldı",
     "importConfirm": "Yedeği içe aktarmak istediğinizden emin misiniz? Bu işlem mevcut ayarlarınızın ve düzeninizin üzerine yazacaktır.",
+    "noBackupFiles": "Yedek dosyası bulunamadı",
     "importError": "Yedek içe aktarılamadı: {error}",
     "@importError": {
         "placeholders": {

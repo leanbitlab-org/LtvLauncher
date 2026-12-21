@@ -59,7 +59,13 @@ class BackupService {
     final List<Directory> dirs = [];
 
     void addDir(Directory? dir) {
-      if (dir != null && paths.add(dir.path)) {
+      if (dir == null) return;
+      // /sdcard is a link to /storage/emulated/0: compare real paths so a folder is listed once.
+      String real = dir.path;
+      try {
+        real = dir.resolveSymbolicLinksSync();
+      } catch (_) {}
+      if (paths.add(real)) {
         dirs.add(dir);
       }
     }
@@ -283,8 +289,8 @@ class BackupService {
         name: Value(map["name"] as String),
         sort: Value(sort),
         type: Value(type),
-        rowHeight: Value(map["rowHeight"] as int),
-        columnsCount: Value(map["columnsCount"] as int),
+        rowHeight: Value((map["rowHeight"] as int).clamp(Category.MinRowHeight, Category.MaxRowHeight)),
+        columnsCount: Value((map["columnsCount"] as int).clamp(Category.MinColumnsCount, Category.MaxColumnsCount)),
         order: Value(map["order"] as int),
       );
     }).toList();
@@ -306,7 +312,8 @@ class BackupService {
       final Map<String, dynamic> map = Map<String, dynamic>.from(s as Map);
       return LauncherSpacersCompanion(
         id: Value(map["id"] as int),
-        height: Value(map["height"] as int),
+        // Same range as the spacer height presets.
+        height: Value((map["height"] as int).clamp(10, 150)),
         order: Value(map["order"] as int),
       );
     }).toList();

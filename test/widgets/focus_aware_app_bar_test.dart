@@ -75,7 +75,7 @@ void main() {
   });
 
   for (final size in [18, 32, 64, 128]) {
-    testWidgets('clock size $size: bar ${size + 18}, left icon stays 36, no overflow at 960dp', (tester) async {
+    testWidgets('clock size $size: bar fits pill, left icon stays 36, no overflow at 960dp', (tester) async {
       tester.view.physicalSize = const Size(960, 540);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
@@ -95,7 +95,11 @@ void main() {
         ),
       );
 
-      expect(tester.getSize(find.byType(AppBar)).height, size + 18.0);
+      final barHeight = tester.getSize(find.byType(AppBar)).height;
+      expect(barHeight, (size * 1.2 + 14.4).roundToDouble());
+      // The pill (outline) must fit inside the bar at every size.
+      final pill = tester.getRect(find.ancestor(of: find.byKey(const Key('statusbar_clock')), matching: find.byType(FittedBox)).first);
+      expect(pill.height, lessThanOrEqualTo(barHeight));
       final settingsButton = tester.getSize(find.ancestor(of: find.byIcon(Icons.settings_outlined), matching: find.byType(Container)).first);
       expect(settingsButton.height, lessThanOrEqualTo(36));
       final clock = tester.widget<DateTimeWidget>(find.byKey(const Key('statusbar_clock')));

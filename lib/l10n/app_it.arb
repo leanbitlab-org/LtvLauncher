@@ -98,6 +98,7 @@
     },
     "importSuccess": "Backup importato con successo",
     "importConfirm": "Sei sicuro di voler importare il backup? Questo sovrascriverà le tue impostazioni e il layout attuali.",
+    "noBackupFiles": "Nessun file di backup trovato",
     "importError": "Impossibile importare il backup: {error}",
     "@importError": {
         "placeholders": {

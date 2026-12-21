@@ -247,6 +247,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importConfirm => 'Are you sure you want to import the backup? This will overwrite your current settings and layout.';
 
   @override
+  String get noBackupFiles => 'No backup files found';
+
+  @override
   String importError(String error) {
     return 'Failed to import backup: $error';
   }
