@@ -487,6 +487,8 @@ public class MainActivity extends FlutterActivity {
         Map<String, Serializable> map = new java.util.HashMap<>();
         PackageManager packageManager = getPackageManager();
         Intent intent = packageManager.getLeanbackLaunchIntentForPackage(packageName);
+        // Same meaning as in getApplications: no TV start screen.
+        boolean sideloaded = intent == null;
 
         if (intent == null) {
             intent = packageManager.getLaunchIntentForPackage(packageName);
@@ -496,7 +498,7 @@ public class MainActivity extends FlutterActivity {
             ActivityInfo activityInfo = intent.resolveActivityInfo(getPackageManager(), 0);
 
             if (activityInfo != null) {
-                map = buildAppMap(activityInfo, false, null);
+                map = buildAppMap(activityInfo, sideloaded, null);
             }
         }
 
