@@ -112,6 +112,7 @@ adb shell pm enable com.google.android.tungsten.setupwraith
 | App | What it is |
 | :--- | :--- |
 | [L2TvLauncher](https://github.com/LeanBitLab/L2TvLauncher) | Ultra-lightweight Android TV launcher, fully in Kotlin |
+| [LeanFiles](https://github.com/LeanBitLab/LeanFiles) | Fast, ultra-lightweight offline file manager for Android |
 | [LeanType](https://github.com/LeanBitLab/LeanType) | Private, smart and customizable keyboard with AI, voice and offline options |
 | [Lwidget](https://github.com/LeanBitLab/Lwidget) | Material You information widget with no internet permission |
 | [RdTube](https://github.com/LeanBitLab/RdTube) | Private, fast video client for Reddit |
