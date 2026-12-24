@@ -18,6 +18,9 @@
 **A fast, private and customizable open-source launcher for Android TV.**<br>
 Forked from [FLauncher](https://github.com/osrosal/flauncher) (originally by [etienn01](https://gitlab.com/flauncher/flauncher)). No ads, no tracking and full D-pad remote control.
 
+**New: [L2TvLauncher](https://github.com/LeanBitLab/L2TvLauncher)**, LTvLauncher rebuilt fully in Kotlin.<br>
+About 500 KB, starts faster, uses less memory and has built-in updates. It installs beside LTvLauncher and restores its backup.
+
 [Download](#download) • [Features](#features) • [Setup](#setup) • [More LeanBitLab apps](#more-leanbitlab-apps) • [Support](#support)
 
 </div>
@@ -108,6 +111,7 @@ adb shell pm enable com.google.android.tungsten.setupwraith
 
 | App | What it is |
 | :--- | :--- |
+| [L2TvLauncher](https://github.com/LeanBitLab/L2TvLauncher) | Ultra-lightweight Android TV launcher, fully in Kotlin |
 | [LeanType](https://github.com/LeanBitLab/LeanType) | Private, smart and customizable keyboard with AI, voice and offline options |
 | [Lwidget](https://github.com/LeanBitLab/Lwidget) | Material You information widget with no internet permission |
 | [RdTube](https://github.com/LeanBitLab/RdTube) | Private, fast video client for Reddit |

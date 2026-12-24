@@ -1,10 +1,14 @@
+import 'package:flauncher/flauncher_channel.dart';
 import 'package:flauncher/l10n/app_localizations.dart';
 import 'package:flauncher/whats_new.dart';
 import 'package:flauncher/widgets/settings/donate_dialog.dart';
 import 'package:flutter/material.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
-/// Compact post-update dialog: release notes, then a Support us button that
-/// opens the existing [DonateDialog].
+const _l2Url = "https://github.com/LeanBitLab/L2TvLauncher/releases/latest";
+
+/// Compact post-update dialog: release notes, a button about the new app
+/// L2TvLauncher, then a Support us button that opens the existing [DonateDialog].
 class WhatsNewDialog extends StatefulWidget {
   final WhatsNewData data;
 
@@ -60,6 +64,58 @@ class _WhatsNewDialogState extends State<WhatsNewDialog> {
     );
   }
 
+  // A TV often has no browser: the QR code opens the download page on a phone.
+  Widget _l2Dialog(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Dialog(
+      backgroundColor: const Color(0xFF0F0F0F),
+      child: SizedBox(
+        width: 400,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text("L2TvLauncher", style: textTheme.titleLarge),
+              const SizedBox(height: 8),
+              Text(
+                "LTvLauncher rebuilt fully in Kotlin: about 500 KB, faster to start, with built-in updates. "
+                "It installs beside LTvLauncher and restores its backup.",
+                style: textTheme.bodyMedium,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 12),
+              QrImageView(data: _l2Url, size: 140, backgroundColor: Colors.white),
+              const SizedBox(height: 8),
+              Text(_l2Url, style: textTheme.bodySmall?.copyWith(color: Colors.white60), textAlign: TextAlign.center),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      style: _style(context),
+                      onPressed: () => FLauncherChannel().openUrl(_l2Url),
+                      child: const Text("Open in Browser"),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: FilledButton(
+                      autofocus: true,
+                      style: _style(context),
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: Text(MaterialLocalizations.of(context).closeButtonLabel),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
@@ -107,6 +163,13 @@ class _WhatsNewDialogState extends State<WhatsNewDialog> {
               ),
             ),
             const SizedBox(height: 12),
+            OutlinedButton.icon(
+              style: _style(context),
+              icon: const Icon(Icons.rocket_launch, size: 18),
+              label: const Text("Try L2TvLauncher (500 KB)"),
+              onPressed: () => showDialog(context: context, builder: _l2Dialog),
+            ),
+            const SizedBox(height: 8),
             OutlinedButton.icon(
               style: _style(context),
               icon: const Icon(Icons.favorite, color: Color(0xFFE91E63), size: 18),
