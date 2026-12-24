@@ -213,6 +213,22 @@ void main() {
     expect(await backupService.getBackupFiles(), hasLength(1));
   });
 
+  test("export goes to the public Download folder when the app folder is missing", () async {
+    final downloads = await Directory('${tempDir.path}/Download').create();
+    final previous = PathProviderPlatform.instance;
+    PathProviderPlatform.instance = _AliasedDirs('${tempDir.path}/missing', '${tempDir.path}/missing');
+    addTearDown(() => PathProviderPlatform.instance = previous);
+
+    final saved = await BackupService(database, sharedPreferences, publicDownloads: downloads).exportBackup();
+    expect(File(saved).parent.path, downloads.path);
+    expect(json.decode(await File(saved).readAsString())["version"], 1);
+
+    // Nowhere to save: the export must fail, not claim success.
+    await downloads.delete(recursive: true);
+    await expectLater(BackupService(database, sharedPreferences, publicDownloads: downloads).exportBackup(),
+        throwsA(isA<FileSystemException>()));
+  });
+
   test("a bad backup changes neither settings nor database", () async {
     await sharedPreferences.setString("themes", "modern");
     await database.persistApps([

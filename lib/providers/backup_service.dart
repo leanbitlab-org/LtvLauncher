@@ -14,7 +14,10 @@ class BackupService {
   final FLauncherDatabase _database;
   final SharedPreferences _sharedPreferences;
 
-  BackupService(this._database, this._sharedPreferences);
+  final Directory _publicDownloads;
+
+  BackupService(this._database, this._sharedPreferences, {Directory? publicDownloads})
+      : _publicDownloads = publicDownloads ?? Directory('/storage/emulated/0/Download');
 
   /// Gets the path to the backup file.
   /// Tries Downloads folder first, falls back to external files directory.
@@ -213,18 +216,26 @@ class BackupService {
     };
 
     final String jsonStr = const JsonEncoder.withIndent('  ').convert(backupData);
-    await file.writeAsString(jsonStr);
+    final File publicFile = File(path.join(_publicDownloads.path, filename));
+    final bool hasPublic = _publicDownloads.existsSync() && _publicDownloads.path != dir.path;
+    try {
+      await file.writeAsString(jsonStr);
+    } on FileSystemException catch (e) {
+      // Some devices cannot create the app's own folder on shared storage.
+      if (!hasPublic) rethrow;
+      debugPrint('Backup to ${dir.path} failed, using the public Download folder: $e');
+      await publicFile.writeAsString(jsonStr);
+      return publicFile.path;
+    }
 
     // Also attempt writing a copy to public Download folder if accessible
-    try {
-      final downloadDir = Directory('/storage/emulated/0/Download');
-      if (downloadDir.existsSync() && downloadDir.path != dir.path) {
-        final publicFile = File(path.join(downloadDir.path, filename));
+    if (hasPublic) {
+      try {
         await publicFile.writeAsString(jsonStr);
+      } catch (e) {
+        // The backup itself is saved: the copy is a convenience, so a failure is logged, not thrown.
+        debugPrint('Backup copy to the public Download folder failed: $e');
       }
-    } catch (e) {
-      // The backup itself is saved: the copy is a convenience, so a failure is logged, not thrown.
-      debugPrint('Backup copy to the public Download folder failed: $e');
     }
 
     return file.path;
