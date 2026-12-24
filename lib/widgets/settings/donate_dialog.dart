@@ -32,8 +32,8 @@ class DonateDialog extends StatefulWidget {
 class _DonateDialogState extends State<DonateDialog> {
   int _selectedOption = 0; // 0: Open Collective, 1: GitHub Sponsors
 
-  static const String _openCollectiveUrl = "https://opencollective.com/leanbitlab-org";
-  static const String _githubSponsorsUrl = "https://github.com/sponsors/LeanBitLab";
+  static const String _openCollectiveUrl = "https://opencollective.com/leanbitlab-org/donate/5/month";
+  static const String _githubSponsorsUrl = "https://github.com/sponsors/LeanBitLab?frequency=recurring";
 
   Color _hexToColor(String hex) {
     return Color(int.parse('FF$hex', radix: 16));
@@ -45,8 +45,6 @@ class _DonateDialogState extends State<DonateDialog> {
     final accentColor = _hexToColor(settingsService.accentColorHex);
 
     final currentUrl = _selectedOption == 0 ? _openCollectiveUrl : _githubSponsorsUrl;
-    final currentPlatform = _selectedOption == 0 ? "Open Collective" : "GitHub Sponsors";
-    final currentBrandColor = _selectedOption == 0 ? const Color(0xFF1F6FEB) : const Color(0xFFEA4AAA);
 
     return Dialog(
       backgroundColor: Colors.transparent,
@@ -56,7 +54,7 @@ class _DonateDialogState extends State<DonateDialog> {
         constraints: BoxConstraints(
           maxHeight: MediaQuery.of(context).size.height * 0.92,
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
         decoration: BoxDecoration(
           color: const Color(0xFF0F0F0F),
           borderRadius: BorderRadius.circular(16),
@@ -87,14 +85,14 @@ class _DonateDialogState extends State<DonateDialog> {
               ),
               const SizedBox(height: 6),
               const Text(
-                "Scan with your phone camera to donate:",
+                "LTvLauncher is free, with no ads. 25 people giving \$5 a month would keep it actively developed. Will you be one of them?\nScan with your phone camera:",
                 style: TextStyle(
                   color: Colors.white70,
                   fontSize: 13,
                 ),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
 
               // Platform Selector Buttons (D-pad friendly)
               Row(
@@ -121,7 +119,7 @@ class _DonateDialogState extends State<DonateDialog> {
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
 
               // QR Code in high-contrast crisp white background
               Container(
@@ -153,26 +151,8 @@ class _DonateDialogState extends State<DonateDialog> {
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
 
-              // URL and platform badge
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: currentBrandColor.withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: currentBrandColor.withOpacity(0.5)),
-                ),
-                child: Text(
-                  currentPlatform,
-                  style: TextStyle(
-                    color: currentBrandColor,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 4),
               SelectableText(
                 currentUrl,
                 style: const TextStyle(
@@ -180,7 +160,7 @@ class _DonateDialogState extends State<DonateDialog> {
                   fontSize: 11,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
 
               // Actions
               Row(
