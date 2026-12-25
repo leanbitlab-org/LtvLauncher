@@ -38,7 +38,7 @@ Forked from [FLauncher](https://github.com/osrosal/flauncher) (originally by [et
 
 - **Private and ad-free**: no analytics, tracking, ads or network telemetry.
 - **Continue Watching**: recency-sorted Watch Next media cards that automatically adapt to your active theme.
-- **Status bar and weather**: Breezy Weather and Open-Meteo forecasts, rain alerts, a daily network data tracker and a quick WiFi shortcut.
+- **Status bar and weather**: weather and rain alerts from the Breezy Weather app, a daily network data tracker and a quick WiFi shortcut.
 - **System notifications**: floating remote-friendly overlays across any TV app, with a dedicated drawer and blocked apps manager.
 - **Themes and OLED care**: 4 card styles, accent colors, day/night wallpapers, custom banners and an OLED burn-in protection screensaver.
 - **TV inputs and remap**: switch HDMI and AV inputs directly, with a built-in accessibility service to fix the Home button on Google TV and Fire TV.
@@ -54,6 +54,7 @@ Forked from [FLauncher](https://github.com/osrosal/flauncher) (originally by [et
 | **Memory** on the home screen | **about 59 MB** | about 88 MB |
 | **Updates** | Built in: check, download and install from the settings | Download each new version yourself |
 | **Continue Watching** | Cards with the thumbnail of the show or film | Text cards |
+| **Weather** | Built in: pick your city, no other app needed (Breezy Weather works too) | Needs the Breezy Weather app |
 | **Home layout** | Also a large clock with your apps at the bottom of the screen | Rows and grids |
 
 It installs beside LTvLauncher and restores its backup file, so you can try it without losing your setup.
@@ -90,7 +91,7 @@ Install directly on TV devices using the Downloader app with quick code **725982
 | Area | Highlights |
 | :--- | :--- |
 | **Continue Watching** | Smart recency sorting for Watch Next program cards, theme-adaptive cards with focus indicators, clean toggle in settings |
-| **Status bar & weather** | Breezy Weather and Open-Meteo forecasts, auto Kelvin conversion, precipitation warnings, daily network data tracker, WiFi shortcut |
+| **Status bar & weather** | Weather from the Breezy Weather app, auto Kelvin conversion, precipitation warnings, daily network data tracker, WiFi shortcut |
 | **Notifications** | Global floating overlay across any app, remote-friendly notification drawer, D-pad blocked apps manager |
 | **Look & feel** | 4 visual themes (Modern, Premium, Classic, Capsule), accent color engine, day/night and OLED black backgrounds, custom banners |
 | **TV inputs & accessibility** | Hardware input source selector (HDMI/AV), built-in Home Button Fix, OLED burn-in protection screensaver, navigation sound feedback |
