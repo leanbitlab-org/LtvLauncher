@@ -1,0 +1,3 @@
+Added: L2TvLauncher, our new launcher rebuilt in Kotlin (about 500 KB). It installs beside LTvLauncher and restores its backup: open it from this window.
+Added: a monthly option in the support window.
+Fixed: exporting a backup now works on devices that cannot create the app folder. The file is saved to Download.
