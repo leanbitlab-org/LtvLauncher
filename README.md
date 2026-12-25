@@ -18,10 +18,7 @@
 **A fast, private and customizable open-source launcher for Android TV.**<br>
 Forked from [FLauncher](https://github.com/osrosal/flauncher) (originally by [etienn01](https://gitlab.com/flauncher/flauncher)). No ads, no tracking and full D-pad remote control.
 
-**New: [L2TvLauncher](https://github.com/LeanBitLab/L2TvLauncher)**, LTvLauncher rebuilt fully in Kotlin.<br>
-About 500 KB, starts faster, uses less memory and has built-in updates. It installs beside LTvLauncher and restores its backup.
-
-[Download](#download) • [Features](#features) • [Setup](#setup) • [More LeanBitLab apps](#more-leanbitlab-apps) • [Support](#support)
+[New: L2TvLauncher](#new-l2tvlauncher) • [Download](#download) • [Features](#features) • [Setup](#setup) • [More LeanBitLab apps](#more-leanbitlab-apps) • [Support](#support)
 
 </div>
 
@@ -45,6 +42,27 @@ About 500 KB, starts faster, uses less memory and has built-in updates. It insta
 - **System notifications**: floating remote-friendly overlays across any TV app, with a dedicated drawer and blocked apps manager.
 - **Themes and OLED care**: 4 card styles, accent colors, day/night wallpapers, custom banners and an OLED burn-in protection screensaver.
 - **TV inputs and remap**: switch HDMI and AV inputs directly, with a built-in accessibility service to fix the Home button on Google TV and Fire TV.
+
+## New: L2TvLauncher
+
+**[L2TvLauncher](https://github.com/LeanBitLab/L2TvLauncher)** is LTvLauncher rebuilt fully in Kotlin: much smaller, faster and lighter on memory.
+
+| | L2TvLauncher | LTvLauncher |
+| :--- | :--- | :--- |
+| **Download** (universal APK) | **0.5 MB** | 18.7 MB |
+| **Cold start** | **about 0.35 s** | about 0.65 s |
+| **Memory** on the home screen | **about 59 MB** | about 88 MB |
+| **Updates** | Built in: check, download and install from the settings | Download each new version yourself |
+| **Continue Watching** | Cards with the thumbnail of the show or film | Text cards |
+| **Home layout** | Also a large clock with your apps at the bottom of the screen | Rows and grids |
+
+It installs beside LTvLauncher and restores its backup file, so you can try it without losing your setup.
+
+Install it directly on the TV using the Downloader app with quick code **6854991**.
+
+**[Download L2TvLauncher](https://github.com/LeanBitLab/L2TvLauncher/releases/latest)** • [See everything that is different](https://github.com/LeanBitLab/L2TvLauncher#what-is-different-from-ltvlauncher)
+
+<sub>Measured on the same TCL TV with Android 11 and 1.5 GB of memory, L2TvLauncher 1.0.0 and LTvLauncher 2026.12.17, December 2026. Results depend on the TV, wallpaper and number of apps.</sub>
 
 ## Download
 
