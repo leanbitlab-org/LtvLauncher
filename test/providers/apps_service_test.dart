@@ -9,6 +9,7 @@ import 'package:flauncher/providers/settings_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:transparent_image/transparent_image.dart';
 
 import '../mocks.mocks.dart';
 
@@ -54,6 +55,43 @@ void main() {
 
       expect(appsService.getApp('app.off') == null, isTrue);
       verifyNever(database.deleteApps(any));
+    });
+  });
+
+  group("getAppBanner", () {
+    test("tells transparent custom banners from opaque ones", () async {
+      // A 1x1 PNG without transparency.
+      final opaqueImage = Uint8List.fromList([
+        137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1, 8,
+        2, 0, 0, 0, 144, 119, 83, 222, 0, 0, 0, 12, 73, 68, 65, 84, 120, 156, 99, 16, 17, 17, 1,
+        0, 0, 124, 0, 61, 146, 128, 39, 219, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130
+      ]);
+      final channel = MockFLauncherChannel();
+      final database = MockFLauncherDatabase();
+      final appsService = await _buildInitialisedAppsService(channel, database);
+      when(channel.getApplicationBanner('test.app')).thenAnswer((_) async => kTransparentImage);
+      final directory = await Directory.systemTemp.createTemp('banner_test');
+      addTearDown(() => directory.delete(recursive: true));
+
+      Future<bool> isTransparentWith(Uint8List image) async {
+        final file = await File('${directory.path}/banner.png').writeAsBytes(image);
+        await appsService.setCustomAppBanner('test.app', file.path);
+        await appsService.getAppBanner('test.app');
+        return appsService.hasTransparentBanner('test.app');
+      }
+
+      expect(await isTransparentWith(opaqueImage), isFalse);
+      expect(await isTransparentWith(kTransparentImage), isTrue);
+
+      // An app's own banner is left alone, even if it is transparent: with the file missing...
+      await appsService.setCustomAppBanner('test.app', '${directory.path}/missing.png');
+      await appsService.getAppBanner('test.app');
+      expect(appsService.hasTransparentBanner('test.app'), isFalse);
+
+      // ...or with the custom banner cleared.
+      await appsService.removeCustomAppBanner('test.app');
+      await appsService.getAppBanner('test.app');
+      expect(appsService.hasTransparentBanner('test.app'), isFalse);
     });
   });
 

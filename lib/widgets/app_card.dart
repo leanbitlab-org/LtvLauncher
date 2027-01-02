@@ -69,6 +69,7 @@ class AppCard extends StatefulWidget
 class _AppCardState extends State<AppCard> with TickerProviderStateMixin {
   bool _moving = false;
   bool _clicked = false;
+  bool _hasTransparentBanner = false;
   late FocusNode _focusNode;
 
   late Future<(AppImageType, ImageProvider)> _appImageLoadFuture;
@@ -214,9 +215,11 @@ class _AppCardState extends State<AppCard> with TickerProviderStateMixin {
                             transformAlignment: Alignment.center,
                             transform: _scaleTransform(context, themes, constraints.maxWidth),
                             child: Material(
+                          // Nothing is painted behind a transparent custom banner, so the wallpaper shows through.
+                          color: _hasTransparentBanner ? Colors.transparent : null,
                           borderRadius: borderRadius,
                           clipBehavior: Clip.antiAlias,
-                          elevation: shouldHighlight ? cardFocusElevation(themes) : 0,
+                          elevation: shouldHighlight && !_hasTransparentBanner ? cardFocusElevation(themes) : 0,
                           shadowColor: (shouldHighlight && themes == 'glow') ? accentColor.withOpacity(0.85) : Colors.black,
                           child: Stack(
                             fit: StackFit.expand,
@@ -275,7 +278,7 @@ class _AppCardState extends State<AppCard> with TickerProviderStateMixin {
                                   focusNode: _focusNode,
                                   autofocus: widget.autofocus,
                                   focusColor: Colors.transparent,
-                                  child: _appImage(),
+                                  child: _appImage(shouldHighlight, appSelectorTransitionAnimationEnabled),
                                   onTap: () => _onPressed(context, LogicalKeyboardKey.enter),
                                   onLongPress: () => _onLongPress(context, LogicalKeyboardKey.enter),
                                   onFocusChange: (focused) {
@@ -295,7 +298,7 @@ class _AppCardState extends State<AppCard> with TickerProviderStateMixin {
                                 child: AnimatedContainer(
                                   duration: appSelectorTransitionAnimationEnabled ? const Duration(milliseconds: 200) : Duration.zero,
                                   curve: Curves.easeInOut,
-                                  color: Colors.black.withOpacity(shouldHighlight ? 0 : 0.10),
+                                  color: Colors.black.withOpacity(shouldHighlight || _hasTransparentBanner ? 0 : 0.10),
                                 ),
                               ),
                               Selector<SettingsService, (bool, String)>(
@@ -355,10 +358,15 @@ class _AppCardState extends State<AppCard> with TickerProviderStateMixin {
       bytes = await service.getAppIcon(widget.application.packageName);
     }
 
+    final hasTransparentBanner = service.hasTransparentBanner(widget.application.packageName);
+    if (mounted && hasTransparentBanner != _hasTransparentBanner) {
+      setState(() => _hasTransparentBanner = hasTransparentBanner);
+    }
+
     return (type, MemoryImage(bytes));
   }
 
-  Widget _appImage()
+  Widget _appImage(bool shouldHighlight, bool transitionAnimationEnabled)
   {
     App app = widget.application;
 
@@ -370,10 +378,20 @@ class _AppCardState extends State<AppCard> with TickerProviderStateMixin {
           if (record == null) return const SizedBox();
 
           if (record.$1 == AppImageType.Banner) {
-            return Ink.image(
+            Widget banner([double dim = 0]) => Ink.image(
               image: record.$2,
               fit: BoxFit.cover,
+              colorFilter: dim > 0 ? ColorFilter.mode(Colors.black.withOpacity(dim), BlendMode.srcATop) : null,
               onImageError: (e, s) => debugPrint('AppCard banner image error: $e'),
+            );
+            if (!_hasTransparentBanner) return banner();
+
+            // Dims only the visible pixels, unlike the color laid over other cards.
+            return TweenAnimationBuilder<double>(
+              tween: Tween(end: shouldHighlight ? 0 : 0.10),
+              duration: transitionAnimationEnabled ? const Duration(milliseconds: 200) : Duration.zero,
+              curve: Curves.easeInOut,
+              builder: (context, dim, _) => banner(dim),
             );
           }
           else {

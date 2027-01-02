@@ -19,6 +19,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:collection';
+import 'dart:ui' as ui;
 import 'package:collection/collection.dart' as collection;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'settings_service.dart';
@@ -53,6 +54,8 @@ class AppsService extends ChangeNotifier {
   Map<String, App> _applications = Map();
   Map<String, Uint8List> _iconCache = Map();
   Map<String, Uint8List> _bannerCache = Map();
+  /// Apps in [_bannerCache] whose custom banner has see-through pixels.
+  final Set<String> _transparentBanners = {};
 
   Map<int, Category> _categoriesById = Map();
   Map<String, Category>? _categoriesByNameCache;
@@ -611,6 +614,7 @@ class AppsService extends ChangeNotifier {
       return _bannerCache[packageName]!;
     }
 
+    _transparentBanners.remove(packageName);
     try {
       final prefs = await _prefsAsync;
       final customBannerPath = prefs.getString('custom_banner_$packageName');
@@ -618,6 +622,7 @@ class AppsService extends ChangeNotifier {
         final file = File(customBannerPath);
         if (await file.exists()) {
           final bytes = await file.readAsBytes();
+          if (await _hasTransparentPixels(bytes)) _transparentBanners.add(packageName);
           _bannerCache[packageName] = bytes;
           return bytes;
         }
@@ -635,6 +640,26 @@ class AppsService extends ChangeNotifier {
     // events clear the entry.
     _bannerCache[packageName] = bytes;
     return bytes;
+  }
+
+  /// Whether the banner last returned by [getAppBanner] is a custom one with see-through pixels.
+  bool hasTransparentBanner(String packageName) => _transparentBanners.contains(packageName);
+
+  /// Checks a small copy of the image, so a large picture costs little.
+  Future<bool> _hasTransparentPixels(Uint8List bytes) async {
+    try {
+      final codec = await ui.instantiateImageCodec(bytes, targetWidth: 64, targetHeight: 36);
+      final image = (await codec.getNextFrame()).image;
+      final pixels = (await image.toByteData())!.buffer.asUint8List();
+      image.dispose();
+      codec.dispose();
+      for (int alpha = 3; alpha < pixels.length; alpha += 4) {
+        if (pixels[alpha] < 250) return true;
+      }
+    } catch (e) {
+      debugPrint('Custom banner transparency check failed: $e');
+    }
+    return false;
   }
 
   Future<void> setCustomAppBanner(String packageName, String imagePath) async {

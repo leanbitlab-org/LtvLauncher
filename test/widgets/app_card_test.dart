@@ -35,6 +35,7 @@ void main() {
     when(mockAppsService.getAppIcon(any)).thenAnswer((_) async => kTransparentImage);
     when(mockAppsService.getAppBanner(any)).thenAnswer((_) async => kTransparentImage);
     when(mockAppsService.hasCustomBanner(any)).thenAnswer((_) async => false);
+    when(mockAppsService.hasTransparentBanner(any)).thenReturn(false);
     when(mockAppsService.pendingReorderFocusPackage).thenReturn(null);
     when(mockAppsService.pendingReorderFocusIndex).thenReturn(null);
     when(mockAppsService.openAppInfo(any)).thenAnswer((_) async => {});
@@ -120,6 +121,71 @@ void main() {
     // Testing focus state
     final appCard = tester.widget<AppCard>(find.byType(AppCard));
     expect(appCard.autofocus, isTrue);
+  });
+
+  group('AppCard with a transparent banner', () {
+    // Cards are only highlighted when navigating with a remote.
+    setUp(() => FocusManager.instance.highlightStrategy = FocusHighlightStrategy.alwaysTraditional);
+    tearDown(() => FocusManager.instance.highlightStrategy = FocusHighlightStrategy.automatic);
+
+    Material card(WidgetTester tester) => tester.widget<Material>(find
+        .ancestor(
+          of: find.descendant(of: find.byType(AppCard), matching: find.byType(InkWell)),
+          matching: find.byType(Material),
+        )
+        .first);
+
+    void expectTransparent(WidgetTester tester, bool transparent) {
+      expect(card(tester).color, transparent ? Colors.transparent : isNull);
+      // The card has focus: only the shadow of an opaque one is shown.
+      expect(card(tester).elevation, transparent ? 0 : greaterThan(0));
+    }
+
+    testWidgets('paints nothing behind a transparent banner', (WidgetTester tester) async {
+      when(mockAppsService.hasTransparentBanner(any)).thenReturn(true);
+      await tester.pumpWidget(createWidgetUnderTest());
+      await tester.pumpAndSettle();
+
+      expectTransparent(tester, true);
+    });
+
+    testWidgets('fades the dim of a transparent banner', (WidgetTester tester) async {
+      when(mockAppsService.hasTransparentBanner(any)).thenReturn(true);
+      await tester.pumpWidget(createWidgetUnderTest());
+      await tester.pumpAndSettle();
+
+      ColorFilter dim(double opacity) => ColorFilter.mode(Colors.black.withOpacity(opacity), BlendMode.srcATop);
+      ColorFilter? colorFilter() {
+        final ink = tester.widget<Ink>(find.descendant(of: find.byType(AppCard), matching: find.byType(Ink)));
+        return (ink.decoration as BoxDecoration).image!.colorFilter;
+      }
+
+      expect(colorFilter(), isNull);
+
+      FocusManager.instance.primaryFocus!.unfocus();
+      await tester.pump(Duration.zero); // Applies the focus change before the frame.
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(colorFilter(), isNot(anyOf(isNull, dim(0.10))));
+
+      await tester.pumpAndSettle();
+      expect(colorFilter(), dim(0.10));
+    });
+
+    testWidgets('follows a transparent banner being set and cleared', (WidgetTester tester) async {
+      await tester.pumpWidget(createWidgetUnderTest());
+      await tester.pumpAndSettle();
+      expectTransparent(tester, false);
+      final listeners = verify(mockAppsService.addListener(captureAny)).captured.cast<VoidCallback>();
+
+      for (final transparent in [true, false]) {
+        when(mockAppsService.hasTransparentBanner(any)).thenReturn(transparent);
+        for (final listener in listeners) {
+          listener();
+        }
+        await tester.pumpAndSettle();
+        expectTransparent(tester, transparent);
+      }
+    });
   });
 
   testWidgets('AppCard handles keyboard navigation to move app within category', (WidgetTester tester) async {

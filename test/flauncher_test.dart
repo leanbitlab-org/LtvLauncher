@@ -695,6 +695,7 @@ AppsService mkAppService() {
   when(appsService.getAppIcon(any)).thenAnswer((_) async => kTransparentImage);
   when(appsService.pendingReorderFocusPackage).thenReturn(null);
   when(appsService.hasCustomBanner(any)).thenAnswer((_) async => false);
+  when(appsService.hasTransparentBanner(any)).thenReturn(false);
   when(appsService.isAppInFavorites(any)).thenReturn(false);
   return appsService;
 }
